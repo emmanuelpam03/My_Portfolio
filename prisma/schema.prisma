@@ -89,6 +89,7 @@ model Project {
   liveUrl        String?
   coverUrl       String?
   coverAlt       String?
+  coverMediaId   String?
   overview       String?
   features       String?
   implementation String?
@@ -96,10 +97,27 @@ model Project {
   lessons        String?
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
+  coverMedia     Media?              @relation("ProjectCoverMedia", fields: [coverMediaId], references: [id], onDelete: Restrict)
+  galleryImages  ProjectImage[]
   categories     Category[]
   technologies   ProjectTechnology[]
-  media          Media[]
   experiences    Experience[]        @relation("ExperienceProjects")
+
+  @@index([coverMediaId])
+}
+
+model ProjectImage {
+  id        String  @id @default(cuid())
+  projectId String
+  mediaId   String
+  position  Int     @default(0)
+  alt       String?
+  caption   String?
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media     Media   @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, mediaId])
+  @@index([projectId, position])
 }
 
 model ProjectTechnology {
@@ -145,20 +163,21 @@ model Photo {
 }
 
 model Media {
-  id          String       @id @default(cuid())
-  publicId    String       @unique
-  url         String
-  secureUrl   String
-  format      String?
-  width       Int?
-  height      Int?
-  bytes       Int?
-  alt         String?
-  caption     String?
-  createdAt   DateTime     @default(now())
-  projects    Project[]
-  experiences Experience[]
-  photos      Photo[]
+  id            String         @id @default(cuid())
+  publicId      String         @unique
+  url           String
+  secureUrl     String
+  format        String?
+  width         Int?
+  height        Int?
+  bytes         Int?
+  alt           String?
+  caption       String?
+  createdAt     DateTime       @default(now())
+  projectCovers Project[]      @relation("ProjectCoverMedia")
+  projectImages ProjectImage[]
+  experiences   Experience[]
+  photos        Photo[]
 }
 
 model Profile {
@@ -173,6 +192,7 @@ model Profile {
   introduction        String?
   about               String?
   currentInterests    String?
+  techStack           String[] @default([])
   availability        String?
   availabilityEnabled Boolean  @default(false)
   githubUrl           String?

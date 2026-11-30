@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth/server";
 
-export default async function AdminLayout({ children }: { children: ReactNode }) {
+async function AuthorizedAdminLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
 
   return (
@@ -27,5 +28,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <div>{children}</div>
       </div>
     </div>
+  );
+}
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<div className="container-site py-10 text-sm text-secondary" role="status" aria-busy="true">Checking administrator access...</div>}>
+      <AuthorizedAdminLayout>{children}</AuthorizedAdminLayout>
+    </Suspense>
   );
 }

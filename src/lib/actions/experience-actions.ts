@@ -1,11 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth/server";
 import sanitizeHtml from "sanitize-html";
+import { formCheckboxSchema } from "@/lib/validation/form-checkbox";
 
 const experienceSchema = z.object({
   id: z.string().optional(),
@@ -16,7 +17,7 @@ const experienceSchema = z.object({
   category: z.string().trim().max(80).optional(),
   location: z.string().trim().max(160).optional(),
   eventDate: z.string().optional(),
-  published: z.coerce.boolean(),
+  published: formCheckboxSchema,
 });
 
 export async function saveExperience(formData: FormData) {
@@ -40,6 +41,7 @@ export async function saveExperience(formData: FormData) {
   await (id
     ? prisma.experience.update({ where: { id }, data: values })
     : prisma.experience.create({ data: values }));
+  updateTag("published-experiences");
   revalidatePath("/");
   revalidatePath("/experiences");
   redirect("/admin/experiences");
@@ -48,6 +50,7 @@ export async function saveExperience(formData: FormData) {
 export async function deleteExperience(id: string) {
   await requireAdmin();
   await prisma.experience.delete({ where: { id } });
+  updateTag("published-experiences");
   revalidatePath("/");
   revalidatePath("/experiences");
 }

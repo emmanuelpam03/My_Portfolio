@@ -1,11 +1,20 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
 
 export async function getPublishedProjects() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("published-projects");
+
   try {
     return await prisma.project.findMany({
       where: { published: true },
       orderBy: [{ featuredAt: "asc" }, { featured: "desc" }, { updatedAt: "desc" }],
-      include: { categories: true, technologies: { include: { technology: true } }, media: true },
+      include: {
+        categories: true,
+        technologies: { include: { technology: true } },
+        coverMedia: { select: { secureUrl: true } },
+      },
     });
   } catch {
     return [];
@@ -13,10 +22,22 @@ export async function getPublishedProjects() {
 }
 
 export async function getPublishedProject(slug: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("published-projects");
+
   try {
     return await prisma.project.findFirst({
       where: { slug, published: true },
-      include: { categories: true, technologies: { include: { technology: true } }, media: true },
+      include: {
+        categories: true,
+        technologies: { include: { technology: true } },
+        coverMedia: { select: { secureUrl: true, alt: true, caption: true } },
+        galleryImages: {
+          orderBy: { position: "asc" },
+          include: { media: { select: { secureUrl: true, alt: true, caption: true } } },
+        },
+      },
     });
   } catch {
     return null;
@@ -24,6 +45,10 @@ export async function getPublishedProject(slug: string) {
 }
 
 export async function getPublishedExperiences() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("published-experiences");
+
   try {
     return await prisma.experience.findMany({
       where: { published: true },
@@ -36,6 +61,10 @@ export async function getPublishedExperiences() {
 }
 
 export async function getPublishedExperience(slug: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("published-experiences");
+
   try {
     return await prisma.experience.findFirst({
       where: { slug, published: true },
@@ -47,6 +76,10 @@ export async function getPublishedExperience(slug: string) {
 }
 
 export async function getPublishedPhotos() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("published-photos");
+
   try {
     return await prisma.photo.findMany({
       where: { published: true },
@@ -58,8 +91,25 @@ export async function getPublishedPhotos() {
 }
 
 export async function getProfile() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("public-profile");
+
   try {
-    return await prisma.profile.findUnique({ where: { id: "profile" } });
+    return await prisma.profile.findUnique({
+      where: { id: "profile" },
+      select: {
+        name: true,
+        introduction: true,
+        university: true,
+        about: true,
+        currentInterests: true,
+        techStack: true,
+        email: true,
+        githubUrl: true,
+        linkedinUrl: true,
+      },
+    });
   } catch {
     return null;
   }

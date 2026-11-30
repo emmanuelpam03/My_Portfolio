@@ -1,25 +1,16 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { prisma } from "@/lib/db/prisma";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { deleteProject } from "@/lib/actions/project-actions";
 
-export default async function AdminProjectsPage() {
+async function ProjectList() {
   const projects = await prisma.project.findMany({
     orderBy: [{ featured: "desc" }, { updatedAt: "desc" }],
   });
 
   return (
-    <div>
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[32px] font-semibold tracking-[-0.025em]">Projects</h1>
-          <p className="mt-2 text-sm text-secondary">Create and manage portfolio projects.</p>
-        </div>
-        <Link href="/admin/projects/new" className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-sm font-medium text-[var(--accent-foreground)]">
-          New project
-        </Link>
-      </div>
-
+    <>
       {projects.length === 0 ? (
         <div className="mt-8 rounded-[14px] border border-border bg-surface px-6 py-16 text-center">
           <p className="text-sm text-secondary">No projects yet. Create your first project.</p>
@@ -48,6 +39,33 @@ export default async function AdminProjectsPage() {
           ))}
         </div>
       )}
+    </>
+  );
+}
+
+function ProjectListFallback() {
+  return (
+    <div className="mt-8 rounded-[14px] border border-border bg-surface px-6 py-5 text-sm text-secondary" role="status" aria-busy="true">
+      Loading projects...
+    </div>
+  );
+}
+
+export default function AdminProjectsPage() {
+  return (
+    <div>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[32px] font-semibold tracking-[-0.025em]">Projects</h1>
+          <p className="mt-2 text-sm text-secondary">Create and manage portfolio projects.</p>
+        </div>
+        <Link href="/admin/projects/new" className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-sm font-medium text-[var(--accent-foreground)]">
+          New project
+        </Link>
+      </div>
+      <Suspense fallback={<ProjectListFallback />}>
+        <ProjectList />
+      </Suspense>
     </div>
   );
 }

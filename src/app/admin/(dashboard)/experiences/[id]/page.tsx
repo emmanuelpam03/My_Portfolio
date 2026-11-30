@@ -1,15 +1,22 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
 import { ExperienceForm } from "../experience-form";
 
-export default async function EditExperiencePage({ params }: { params: Promise<{ id: string }> }) {
+async function ExperienceEditor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const experience = await prisma.experience.findUnique({ where: { id } });
   if (!experience) notFound();
+  return <ExperienceForm experience={experience} />;
+}
+
+export default function EditExperiencePage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div>
       <h1 className="text-[32px] font-semibold tracking-[-0.025em]">Edit experience</h1>
-      <ExperienceForm experience={experience} />
+      <Suspense fallback={<div className="mt-8 rounded-[14px] border border-border bg-surface px-5 py-8 text-sm text-secondary" role="status" aria-busy="true">Loading experience...</div>}>
+        <ExperienceEditor params={params} />
+      </Suspense>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import { getPublishedExperience } from "@/lib/queries/public";
 import { PageEntrance } from "@/components/motion/page-entrance";
@@ -27,7 +28,7 @@ function getExperienceImages(experience: NonNullable<Awaited<ReturnType<typeof g
   );
 }
 
-export default async function ExperienceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+async function ExperienceDetailContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const experience = await getPublishedExperience(slug);
   if (!experience) notFound();
@@ -69,5 +70,21 @@ export default async function ExperienceDetailPage({ params }: { params: Promise
       )}
     </article>
     </PageEntrance>
+  );
+}
+
+function ExperienceDetailFallback() {
+  return (
+    <article className="container-site pt-10 pb-24 md:pt-16" role="status" aria-busy="true">
+      <p className="text-sm text-secondary">Loading experience...</p>
+    </article>
+  );
+}
+
+export default function ExperienceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  return (
+    <Suspense fallback={<ExperienceDetailFallback />}>
+      <ExperienceDetailContent params={params} />
+    </Suspense>
   );
 }

@@ -9,6 +9,7 @@ export type Project = {
   github: string;
   live?: string;
   coverUrl?: string | null;
+  coverAlt?: string | null;
 };
 
 export const projects: Project[] = [

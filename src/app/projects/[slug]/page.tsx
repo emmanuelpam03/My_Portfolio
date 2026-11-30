@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { Reveal } from "@/components/motion/reveal";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getPublishedProject } from "@/lib/queries/public";
 import { projects as initialProjects } from "@/data/projects";
+import { ProjectImageGallery, type ProjectGalleryImage } from "@/components/projects/project-image-gallery";
 
 type ProjectPageData = {
   slug: string;
@@ -24,20 +26,26 @@ type ProjectPageData = {
   challenges: string | null;
   lessons: string | null;
   technologies: string[];
-  images: { url: string; alt: string; caption: string | null }[];
+  images: ProjectGalleryImage[];
 };
 
 async function getProjectPageData(slug: string): Promise<ProjectPageData | null> {
   const project = await getPublishedProject(slug);
   if (project) {
     const images = [
-      ...(project.coverUrl
-        ? [{ url: project.coverUrl, alt: project.coverAlt ?? `${project.title} project`, caption: null }]
+      ...((project.coverUrl ?? project.coverMedia?.secureUrl)
+        ? [{
+            id: `cover-${project.id}`,
+            url: project.coverUrl ?? project.coverMedia?.secureUrl ?? "",
+            alt: project.coverAlt ?? project.coverMedia?.alt ?? `${project.title} project cover`,
+            caption: project.coverMedia?.caption ?? null,
+          }]
         : []),
-      ...project.media.map((item) => ({
-        url: item.url,
-        alt: item.alt ?? "",
-        caption: item.caption,
+      ...project.galleryImages.map((item) => ({
+        id: item.id,
+        url: item.media.secureUrl,
+        alt: item.alt ?? item.media.alt ?? "",
+        caption: item.caption ?? item.media.caption,
       })),
     ].filter((image, index, collection) =>
       collection.findIndex((candidate) => candidate.url === image.url) === index
@@ -101,7 +109,7 @@ export async function generateMetadata({
     : { title: "Project not found" };
 }
 
-export default async function ProjectDetailPage({
+async function ProjectDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -136,17 +144,9 @@ export default async function ProjectDetailPage({
         </div>
       </header>
 
-      {project.images.length > 0 && (
-        <Reveal className={`project-gallery project-gallery-count-${Math.min(project.images.length, 3)}`}>
-          {project.images.map((image, index) => (
-            <figure key={image.url} className={index === 0 ? "project-gallery-primary" : ""}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.url} alt={image.alt} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
-              {image.caption && <figcaption>{image.caption}</figcaption>}
-            </figure>
-          ))}
-        </Reveal>
-      )}
+      <Reveal>
+        <ProjectImageGallery images={project.images} />
+      </Reveal>
 
       <Reveal className="project-detail-content">
         <aside className="project-detail-facts">
@@ -185,5 +185,25 @@ export default async function ProjectDetailPage({
       </Reveal>
     </article>
     </PageEntrance>
+  );
+}
+
+function ProjectDetailFallback() {
+  return (
+    <article className="container-site pt-10 pb-24 md:pt-16" role="status" aria-busy="true">
+      <p className="text-sm text-secondary">Loading project...</p>
+    </article>
+  );
+}
+
+export default function ProjectDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<ProjectDetailFallback />}>
+      <ProjectDetailContent params={params} />
+    </Suspense>
   );
 }

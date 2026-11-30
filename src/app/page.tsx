@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getProfile, getPublishedPhotos, getPublishedProjects } from "@/lib/queries/public";
+import { getPortfolioTechStack } from "@/lib/portfolio-tech-stack";
 import { projects as initialProjects } from "@/data/projects";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { Reveal } from "@/components/motion/reveal";
@@ -12,6 +13,7 @@ type HomeProject = {
   category: string;
   slug: string;
   coverUrl?: string | null;
+  coverAlt?: string | null;
 };
 
 function OrbitMark() {
@@ -44,7 +46,8 @@ export default async function Home() {
         description: project.description ?? project.summary,
         category: project.categories[0]?.name ?? "Project",
         slug: project.slug,
-        coverUrl: project.coverUrl,
+        coverUrl: project.coverUrl ?? project.coverMedia?.secureUrl ?? null,
+        coverAlt: project.coverAlt,
       }))
     : !process.env.DATABASE_URL
       ? initialProjects.slice(0, 3).map((project) => ({
@@ -54,11 +57,12 @@ export default async function Home() {
           slug: project.slug,
         }))
       : [];
-  const technologies = dbProjects.length > 0
-    ? [...new Set(dbProjects.flatMap((project) => project.technologies.map((item) => item.technology.name)))]
-    : !process.env.DATABASE_URL
-      ? [...new Set(initialProjects.flatMap((project) => project.technologies))]
-      : [];
+  const projectTechnologies = dbProjects.flatMap((project) =>
+    project.technologies.map((item) => item.technology.name),
+  );
+  const technologies = profile?.techStack.length
+    ? profile.techStack
+    : getPortfolioTechStack(projectTechnologies, initialProjects.flatMap((project) => project.technologies));
   const portrait = photos[0];
   const journalPhoto = photos[1];
   const name = profile?.name ?? "Emmanuel";
@@ -97,7 +101,7 @@ export default async function Home() {
               Hello, I&apos;m {name}
             </p>
             <h1 data-enter id="home-title">
-              From “what if?” to <span>“it works.”</span>
+              Code with <span>purpose.</span>
             </h1>
             <p data-enter className="lagoon-hero-intro">{introduction}</p>
             <div data-enter className="lagoon-hero-actions">
@@ -111,7 +115,8 @@ export default async function Home() {
           </div>
 
           {technologies.length > 0 && (
-            <Reveal className="lagoon-tech-strip">
+            <div className="lagoon-tech-strip">
+              <p className="lagoon-tech-label">My tech stack</p>
               <div
                 className="lagoon-tech-viewport"
                 role="region"
@@ -136,14 +141,14 @@ export default async function Home() {
                   ))}
                 </div>
               </div>
-            </Reveal>
+            </div>
           )}
         </section>
 
         <section className="lagoon-home-work lagoon-section-wrap" aria-labelledby="home-work-title">
           <header className="lagoon-section-heading">
             <p className="lagoon-kicker">01 / Selected work</p>
-            <h2 id="home-work-title">Made with <span>care.</span></h2>
+            <h2 id="home-work-title">A few things I’ve <span>built.</span></h2>
             <Link href="/projects" className="lagoon-text-link">
               Every project <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
@@ -158,7 +163,7 @@ export default async function Home() {
                     <span className="lagoon-project-summary">{project.description}</span>
                     {project.coverUrl && (
                       <span className="lagoon-project-cover">
-                        <Image src={project.coverUrl} alt={`${project.name} project`} fill sizes="(max-width: 760px) 100vw, 40vw" />
+                        <Image src={project.coverUrl} alt={project.coverAlt || `${project.name} project cover`} fill sizes="(max-width: 760px) 100vw, 40vw" />
                       </span>
                     )}
                     <ArrowUpRight className="lagoon-project-arrow" size={22} aria-hidden="true" />

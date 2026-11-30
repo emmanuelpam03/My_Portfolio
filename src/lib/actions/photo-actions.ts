@@ -1,10 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth/server";
 import { cloudinary } from "@/lib/cloudinary";
+import { uploadImageToMedia } from "@/lib/media/upload-image";
 
 export async function uploadPhoto(formData: FormData) {
   await requireAdmin();
@@ -14,45 +15,20 @@ export async function uploadPhoto(formData: FormData) {
   const caption = z.string().trim().max(500).parse(formData.get("caption") ?? "");
 
   if (!(file instanceof File) || file.size === 0) throw new Error("Choose an image to upload.");
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const result = await new Promise<{
-    public_id: string;
-    secure_url: string;
-    url: string;
-    format?: string;
-    width?: number;
-    height?: number;
-    bytes?: number;
-  }>((resolve, reject) => {
-    cloudinary.uploader.upload_stream(
-      { folder: "emmanuel-pam/photography", resource_type: "image" },
-      (error, uploaded) => error ? reject(error) : resolve(uploaded as never),
-    ).end(bytes);
-  });
-
-  const media = await prisma.media.create({
-    data: {
-      publicId: result.public_id,
-      url: result.url,
-      secureUrl: result.secure_url,
-      format: result.format,
-      width: result.width,
-      height: result.height,
-      bytes: result.bytes,
-      alt,
-      caption,
-    },
-  });
+  const media = await uploadImageToMedia(file, "emmanuel-pam/photography", { alt, caption });
   await prisma.photo.create({
     data: {
       title,
       alt,
       caption: caption || null,
-      url: result.secure_url,
+      url: media.secureUrl,
       mediaId: media.id,
     },
   });
+  updateTag("published-photos");
+  updateTag("about-page");
   revalidatePath("/photos");
+  revalidatePath("/about");
   revalidatePath("/admin/photos");
 }
 
@@ -60,10 +36,31 @@ export async function deletePhoto(id: string) {
   await requireAdmin();
   const photo = await prisma.photo.findUnique({ where: { id }, include: { media: true } });
   if (!photo) return;
-  if (photo.media?.publicId) {
+  const mediaUsage = photo.media
+    ? await prisma.media.findUnique({
+        where: { id: photo.media.id },
+        select: {
+          _count: {
+            select: {
+              photos: true,
+              projectCovers: true,
+              projectImages: true,
+              experiences: true,
+            },
+          },
+        },
+      })
+    : null;
+  const isShared = mediaUsage
+    ? Object.values(mediaUsage._count).reduce((total, count) => total + count, 0) > 1
+    : false;
+  if (photo.media?.publicId && !isShared) {
     await cloudinary.uploader.destroy(photo.media.publicId);
   }
   await prisma.photo.delete({ where: { id } });
+  updateTag("published-photos");
+  updateTag("about-page");
   revalidatePath("/photos");
+  revalidatePath("/about");
   revalidatePath("/admin/photos");
 }

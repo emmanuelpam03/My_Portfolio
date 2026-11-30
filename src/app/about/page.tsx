@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getProfile, getPublishedPhotos, getPublishedProjects } from "@/lib/queries/public";
+import { getPortfolioTechStack } from "@/lib/portfolio-tech-stack";
 import { projects as initialProjects } from "@/data/projects";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { Reveal } from "@/components/motion/reveal";
@@ -13,21 +15,25 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("about-page");
+
   const [profile, photos, publishedProjects] = await Promise.all([
     getProfile(),
     getPublishedPhotos(),
     getPublishedProjects(),
   ]);
   const portrait = photos[0];
-  const technologies = publishedProjects.length > 0
-    ? [...new Set(publishedProjects.flatMap((project) => project.technologies.map((item) => item.technology.name)))]
-    : !process.env.DATABASE_URL
-      ? [...new Set(initialProjects.flatMap((project) => project.technologies))]
-      : [];
+  const projectTechnologies = publishedProjects.flatMap((project) =>
+    project.technologies.map((item) => item.technology.name),
+  );
+  const technologies = profile?.techStack.length
+    ? profile.techStack
+    : getPortfolioTechStack(projectTechnologies, initialProjects.flatMap((project) => project.technologies));
   const aboutParagraphs = (profile?.about ?? "").split(/\n+/).map((text) => text.trim()).filter(Boolean);
+  const [aboutIntroduction, ...aboutBodyParagraphs] = aboutParagraphs;
   const name = profile?.name ?? "Emmanuel";
-  const introduction = profile?.introduction ??
-    `I’m a Computer Science student at ${profile?.university ?? "Middlesex University Mauritius"} and a full-stack developer. I like turning an idea into something people can actually use.`;
 
   return (
     <PageEntrance>
@@ -55,19 +61,17 @@ export default async function AboutPage() {
 
           <div className="lagoon-about-copy">
             <h1 data-enter>Hi, I&apos;m <span>{name}.</span></h1>
-            <p data-enter className="lagoon-about-intro">{introduction}</p>
-            {aboutParagraphs.length > 0 ? aboutParagraphs.map((paragraph, index) => (
+            <p data-enter className="lagoon-about-intro">{aboutIntroduction ?? "Curious by default, I enjoy learning how things work and making them useful for someone else."}</p>
+            {aboutBodyParagraphs.map((paragraph, index) => (
               <p key={`${index}-${paragraph.slice(0, 18)}`} className="lagoon-about-body">{paragraph}</p>
-            )) : (
-              <p className="lagoon-about-body">Curious by default, I enjoy learning how things work and making them useful for someone else.</p>
-            )}
+            ))}
             {profile?.currentInterests && (
               <p className="lagoon-about-interests">
                 <span>Currently exploring</span>{profile.currentInterests}
               </p>
             )}
             {technologies.length > 0 && (
-              <div className="lagoon-about-stack" aria-label="Technologies used across published projects">
+              <div className="lagoon-about-stack" aria-label="My tech stack">
                 {technologies.slice(0, 10).map((technology, index) => (
                   <span key={technology} className={index === 3 ? "is-coral" : ""}>{technology}</span>
                 ))}
