@@ -72,7 +72,7 @@ export default async function AboutPage() {
             )}
             {technologies.length > 0 && (
               <div className="lagoon-about-stack" aria-label="My tech stack">
-                {technologies.slice(0, 10).map((technology, index) => (
+                {technologies.map((technology, index) => (
                   <span key={technology} className={index === 3 ? "is-coral" : ""}>{technology}</span>
                 ))}
               </div>

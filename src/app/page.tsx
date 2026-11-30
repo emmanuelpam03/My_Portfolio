@@ -101,7 +101,7 @@ export default async function Home() {
               Hello, I&apos;m {name}
             </p>
             <h1 data-enter id="home-title">
-              Code with <span>purpose.</span>
+              From “what if?” to <span>“it works.”</span>
             </h1>
             <p data-enter className="lagoon-hero-intro">{introduction}</p>
             <div data-enter className="lagoon-hero-actions">
@@ -131,7 +131,7 @@ export default async function Home() {
                       aria-hidden={copy === 1 ? true : undefined}
                       aria-label={copy === 0 ? "Project technologies" : undefined}
                     >
-                      {technologies.slice(0, 8).map((technology) => (
+                      {technologies.map((technology) => (
                         <li key={technology}>
                           {technology}
                           <span className="lagoon-tech-dot" aria-hidden="true">·</span>
