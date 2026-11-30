@@ -20,7 +20,7 @@ async function ProfileEditor() {
         introduction: profile?.introduction ?? "",
         about: profile?.about ?? "",
         currentInterests: profile?.currentInterests ?? "",
-        techStack: profile?.techStack.length
+        techStack: profile?.techStack?.length
           ? profile.techStack
           : getPortfolioTechStack([], initialProjects.flatMap((project) => project.technologies)),
         availability: profile?.availability ?? "",

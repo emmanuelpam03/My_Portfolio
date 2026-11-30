@@ -60,7 +60,7 @@ export default async function Home() {
   const projectTechnologies = dbProjects.flatMap((project) =>
     project.technologies.map((item) => item.technology.name),
   );
-  const technologies = profile?.techStack.length
+  const technologies = profile?.techStack?.length
     ? profile.techStack
     : getPortfolioTechStack(projectTechnologies, initialProjects.flatMap((project) => project.technologies));
   const portrait = photos[0];

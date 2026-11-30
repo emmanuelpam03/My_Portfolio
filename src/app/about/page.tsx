@@ -28,7 +28,7 @@ export default async function AboutPage() {
   const projectTechnologies = publishedProjects.flatMap((project) =>
     project.technologies.map((item) => item.technology.name),
   );
-  const technologies = profile?.techStack.length
+  const technologies = profile?.techStack?.length
     ? profile.techStack
     : getPortfolioTechStack(projectTechnologies, initialProjects.flatMap((project) => project.technologies));
   const aboutParagraphs = (profile?.about ?? "").split(/\n+/).map((text) => text.trim()).filter(Boolean);
