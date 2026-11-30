@@ -34,7 +34,8 @@ Configure `.env` before starting.
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string |
+| `DATABASE_URL` | Neon pooled PostgreSQL connection string for application runtime |
+| `DIRECT_URL` | Neon direct (non-pooled) PostgreSQL connection string for Prisma migrations |
 | `BETTER_AUTH_SECRET` | Long random Better Auth secret |
 | `BETTER_AUTH_URL` | Local or production application URL |
 | `NEXT_PUBLIC_APP_URL` | Public application URL used by the auth client |
@@ -45,6 +46,8 @@ Configure `.env` before starting.
 Generate an auth secret with `openssl rand -base64 32`.
 
 ## Database setup
+
+For Neon, use the pooled connection string as `DATABASE_URL` and the direct, non-pooled connection string as `DIRECT_URL`. Keep both URLs in your local environment or secret manager; do not commit them.
 
 ```bash
 npm run prisma:generate
