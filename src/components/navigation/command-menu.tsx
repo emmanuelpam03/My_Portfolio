@@ -14,17 +14,22 @@ const pages = [
   { title: "About", subtitle: "Learn about me", href: "/about", icon: UserRound },
 ];
 
-const projects = [
-  { title: "Linky", subtitle: "Real-time messaging application", href: "/projects/linky" },
-  { title: "Forge", subtitle: "AI agent application", href: "/projects/forge" },
-  { title: "Clothing E-Commerce Platform", subtitle: "Full-stack online store", href: "/projects/clothing-e-commerce-platform" },
-];
-
-export function CommandMenu() {
+export function CommandMenu({
+  projectItems = [],
+  experienceItems = [],
+}: {
+  projectItems?: { title: string; subtitle: string; href: string }[];
+  experienceItems?: { title: string; subtitle: string; href: string }[];
+}) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const router = useRouter();
   const { setTheme } = useTheme();
+  const projects = projectItems.length > 0 ? projectItems : [
+    { title: "Linky", subtitle: "Real-time messaging application", href: "/projects/linky" },
+    { title: "Forge", subtitle: "AI agent application", href: "/projects/forge" },
+    { title: "Clothing E-Commerce Platform", subtitle: "Full-stack online store", href: "/projects/clothing-e-commerce-platform" },
+  ];
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -102,6 +107,21 @@ export function CommandMenu() {
               </Command.Item>
             ))}
           </Command.Group>
+          {experienceItems.length > 0 && (
+            <Command.Group heading="Experiences" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted">
+              {experienceItems.map((item) => (
+                <Command.Item
+                  key={item.href}
+                  value={`${item.title} ${item.subtitle}`}
+                  onSelect={() => run(() => router.push(item.href))}
+                  className="flex h-[42px] cursor-pointer items-center gap-3 rounded-lg px-2 text-sm data-[selected=true]:bg-[var(--surface-secondary)]"
+                >
+                  <CalendarDays size={16} className="text-secondary" />
+                  <span className="text-primary">{item.title}</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+          )}
           <Command.Group heading="Actions" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted">
             <Command.Item onSelect={() => run(() => setTheme("light"))} className="flex h-[42px] cursor-pointer items-center gap-3 rounded-lg px-2 text-sm text-primary data-[selected=true]:bg-[var(--surface-secondary)]">
               <Sun size={16} /> Switch to light theme

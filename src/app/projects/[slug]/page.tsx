@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import { projects } from "@/data/projects";
-
-export function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
-}
+import { getPublishedProject } from "@/lib/queries/public";
 
 export async function generateMetadata({
   params,
@@ -13,9 +9,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = projects.find((item) => item.slug === slug);
+  const project = await getPublishedProject(slug);
   return project
-    ? { title: project.name, description: project.summary }
+    ? { title: project.title, description: project.summary }
     : { title: "Project not found" };
 }
 
@@ -25,7 +21,7 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = projects.find((item) => item.slug === slug);
+  const project = await getPublishedProject(slug);
   if (!project) notFound();
 
   return (
@@ -35,16 +31,16 @@ export default async function ProjectDetailPage({
       </a>
       <header className="mt-10 max-w-[780px]">
         <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-accent">
-          {project.categories.join(" · ")}
+          {project.categories.map((category) => category.name).join(" · ") || "Project"}
         </p>
-        <h1 className="editorial mt-4 text-[36px] font-semibold leading-[1.12] md:text-[48px]">{project.name}</h1>
-        <p className="mt-5 text-[18px] leading-7 text-secondary">{project.description}</p>
+        <h1 className="editorial mt-4 text-[36px] font-semibold leading-[1.12] md:text-[48px]">{project.title}</h1>
+        <p className="mt-5 text-[18px] leading-7 text-secondary">{project.description ?? project.summary}</p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <a href={project.github} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium text-primary hover:bg-[var(--surface-secondary)]">
+          {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium text-primary hover:bg-[var(--surface-secondary)]">
             GitHub <ExternalLink size={14} />
-          </a>
-          {project.live && (
-            <a href={project.live} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-[var(--accent-foreground)]">
+          </a>}
+          {project.liveUrl && (
+            <a href={project.liveUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-[var(--accent-foreground)]">
               View live <ExternalLink size={14} />
             </a>
           )}
@@ -69,7 +65,7 @@ export default async function ProjectDetailPage({
         </aside>
         <div className="container-reading">
           <h2 className="text-[27px] font-semibold tracking-[-0.025em]">Overview</h2>
-          <p className="mt-5 text-[16px] leading-7 text-secondary">{project.description}</p>
+          <p className="mt-5 text-[16px] leading-7 text-secondary">{project.overview ?? project.description ?? project.summary}</p>
           {project.slug === "forge" && (
             <p className="mt-4 text-sm leading-6 text-muted">
               RAG is part of the project's direction and should be described as completed only after it has been implemented and verified.
@@ -77,9 +73,9 @@ export default async function ProjectDetailPage({
           )}
           <h2 className="mt-12 text-[27px] font-semibold tracking-[-0.025em]">Technologies</h2>
           <div className="mt-5 flex flex-wrap gap-2">
-            {project.technologies.map((technology) => (
-              <span key={technology} className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-[12px] text-secondary">
-                {technology}
+            {project.technologies.map((item) => (
+              <span key={item.technology.id} className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-[12px] text-secondary">
+                {item.technology.name}
               </span>
             ))}
           </div>

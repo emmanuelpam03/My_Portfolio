@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          String    @default("user")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  slug     String    @unique
+  projects Project[]
+}
+
+model Technology {
+  id       String              @id @default(cuid())
+  name     String              @unique
+  projects ProjectTechnology[]
+}
+
+model Project {
+  id             String              @id @default(cuid())
+  title          String
+  slug           String              @unique
+  summary        String
+  description    String?
+  status         String              @default("Completed")
+  featured       Boolean             @default(false)
+  featuredAt     Int?
+  published      Boolean             @default(false)
+  publishedAt    DateTime?
+  githubUrl      String?
+  liveUrl        String?
+  coverUrl       String?
+  coverAlt       String?
+  overview       String?
+  features       String?
+  implementation String?
+  challenges     String?
+  lessons        String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  categories     Category[]
+  technologies   ProjectTechnology[]
+  media          Media[]
+  experiences    Experience[]        @relation("ExperienceProjects")
+}
+
+model ProjectTechnology {
+  projectId    String
+  technologyId String
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  technology   Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, technologyId])
+}
+
+model Experience {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  summary     String
+  content     String?
+  category    String?
+  eventDate   DateTime?
+  location    String?
+  coverUrl    String?
+  coverAlt    String?
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  projects    Project[] @relation("ExperienceProjects")
+  media       Media[]
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  title     String
+  caption   String?
+  alt       String
+  url       String
+  position  Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  mediaId   String?
+  media     Media?   @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+}
+
+model Media {
+  id          String       @id @default(cuid())
+  publicId    String       @unique
+  url         String
+  secureUrl   String
+  format      String?
+  width       Int?
+  height      Int?
+  bytes       Int?
+  alt         String?
+  caption     String?
+  createdAt   DateTime     @default(now())
+  projects    Project[]
+  experiences Experience[]
+  photos      Photo[]
+}
+
+model Profile {
+  id                  String   @id @default("profile")
+  name                String   @default("Emmanuel Pam")
+  role                String   @default("Full-Stack Developer")
+  secondaryRole       String   @default("Computer Science Student")
+  location            String   @default("Mauritius")
+  university          String   @default("Middlesex University Mauritius")
+  degree              String   @default("BSc Computer Science")
+  graduationYear      Int      @default(2028)
+  introduction        String?
+  about               String?
+  currentInterests    String?
+  availability        String?
+  availabilityEnabled Boolean  @default(false)
+  githubUrl           String?
+  linkedinUrl         String?
+  email               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model WorkExperience {
+  id           String    @id @default(cuid())
+  organisation String
+  role         String
+  location     String?
+  startDate    DateTime
+  endDate      DateTime?
+  current      Boolean   @default(false)
+  description  String?
+  position     Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}

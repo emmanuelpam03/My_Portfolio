@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { getProfile } from "@/lib/queries/public";
 
 export const metadata: Metadata = {
   title: "About",
   description: "About Emmanuel Pam, a full-stack developer and Computer Science student.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const profile = await getProfile();
   return (
     <div className="container-site pt-16 md:pt-20">
       <div className="grid gap-12 md:grid-cols-[220px_1fr]">
@@ -18,8 +20,8 @@ export default function AboutPage() {
           </h1>
           <div className="mt-8 space-y-6 text-[16px] leading-7 text-secondary">
             <p>
-              I'm Emmanuel Pam, a Computer Science student at Middlesex University Mauritius
-              and a full-stack developer based in Mauritius.
+              I'm {profile?.name ?? "Emmanuel Pam"}, a Computer Science student at {profile?.university ?? "Middlesex University Mauritius"}
+              and a full-stack developer based in {profile?.location ?? "Mauritius"}.
             </p>
             <p>
               I enjoy building practical web applications, working with authentication and
@@ -34,8 +36,8 @@ export default function AboutPage() {
             <h2 id="education" className="text-[21px] font-semibold">Education</h2>
             <div className="mt-5 border-l border-border pl-5">
               <p className="font-medium text-primary">BSc Computer Science</p>
-              <p className="mt-1 text-sm text-secondary">Middlesex University Mauritius</p>
-              <p className="mt-2 text-[13px] text-muted">Expected graduation: 2028</p>
+              <p className="mt-1 text-sm text-secondary">{profile?.university ?? "Middlesex University Mauritius"}</p>
+              <p className="mt-2 text-[13px] text-muted">Expected graduation: {profile?.graduationYear ?? 2028}</p>
             </div>
           </section>
           <section className="mt-12 border-t border-border pt-8" aria-labelledby="contact">

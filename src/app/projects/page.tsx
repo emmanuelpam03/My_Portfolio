@@ -1,13 +1,24 @@
 import type { Metadata } from "next";
-import { projects } from "@/data/projects";
 import { ProjectGrid } from "@/components/projects/project-grid";
+import { getPublishedProjects } from "@/lib/queries/public";
 
 export const metadata: Metadata = {
   title: "Projects",
   description: "Software projects by Emmanuel Pam.",
 };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const dbProjects = await getPublishedProjects();
+  const projects = dbProjects.map((project) => ({
+    slug: project.slug,
+    name: project.title,
+    summary: project.summary,
+    description: project.description ?? project.summary,
+    categories: project.categories.map((category) => category.name),
+    technologies: project.technologies.map((item) => item.technology.name),
+    status: project.status === "In progress" ? "In progress" as const : "Completed" as const,
+    github: project.githubUrl ?? "",
+  }));
   return (
     <div className="container-site pt-16 md:pt-20">
       <header className="max-w-[720px]">
