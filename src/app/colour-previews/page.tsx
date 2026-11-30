@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import { ArrowUpRight } from "lucide-react";
+import { projects } from "@/data/projects";
 
 export const metadata: Metadata = {
   title: "Colour direction previews",
@@ -10,36 +12,45 @@ const directions = [
   {
     name: "Direction A",
     title: "Midnight Blue & Soft Ivory",
+    note: "Dark theme",
     style: {
       "--preview-bg": "#101827",
       "--preview-surface": "#1B2638",
+      "--preview-surface-secondary": "#192235",
       "--preview-text": "#F5F1E9",
       "--preview-muted": "#B7C1D0",
       "--preview-accent": "#D6B6FF",
+      "--preview-accent-foreground": "#101827",
       "--preview-border": "#39465A",
     } as CSSProperties,
   },
   {
     name: "Direction B",
     title: "Warm Editorial & Cobalt",
+    note: "Light theme",
     style: {
       "--preview-bg": "#F5F1E9",
-      "--preview-surface": "#EAE4DB",
+      "--preview-surface": "#FAF7F0",
+      "--preview-surface-secondary": "#EAE4DB",
       "--preview-text": "#25221F",
       "--preview-muted": "#746E68",
       "--preview-accent": "#304FE0",
+      "--preview-accent-foreground": "#FFFFFF",
       "--preview-border": "#D9D2C8",
     } as CSSProperties,
   },
   {
     name: "Direction C",
     title: "Graphite & Burnt Orange",
+    note: "Alternative study",
     style: {
       "--preview-bg": "#191919",
       "--preview-surface": "#262424",
+      "--preview-surface-secondary": "#211F1F",
       "--preview-text": "#F0EBE3",
       "--preview-muted": "#B9B2AB",
       "--preview-accent": "#FF916B",
+      "--preview-accent-foreground": "#191919",
       "--preview-border": "#393535",
     } as CSSProperties,
   },
@@ -47,45 +58,64 @@ const directions = [
 
 export default function ColourPreviewsPage() {
   return (
-    <main className="container-site py-16">
-      <header className="mb-12">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-secondary">Colour study / Homepage</p>
-        <h1 className="display mt-4 text-[clamp(3.25rem,8vw,7rem)] font-semibold tracking-[-0.06em]">Three directions.</h1>
+    <main className="container-site colour-study">
+      <header className="colour-study-heading">
+        <p className="eyebrow">Colour study <span>/</span> One composition</p>
+        <h1>A consistent story, three atmospheres.</h1>
+        <p>Structure and content stay the same so the colour direction can be judged in context.</p>
       </header>
-      <div className="grid gap-8">
+      <div className="colour-study-list">
         {directions.map((direction) => (
-          <section
-            key={direction.name}
-            style={direction.style}
-            className="overflow-hidden rounded-[3px] border border-[var(--preview-border)]"
-          >
-            <div className="flex items-center justify-between border-b border-[var(--preview-border)] px-5 py-4" style={{ background: "var(--preview-surface)", color: "var(--preview-text)" }}>
+          <section key={direction.name} className="palette-preview" style={direction.style}>
+            <header className="palette-preview-heading">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em]" style={{ color: "var(--preview-muted)" }}>{direction.name}</p>
-                <p className="mt-1 text-sm font-medium">{direction.title}</p>
+                <p>{direction.name}</p>
+                <h2>{direction.title}</h2>
               </div>
-              {direction.name === "Direction A" && (
-                <span className="rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em]" style={{ background: "var(--preview-accent)", color: "#101827" }}>
-                  Preferred
-                </span>
-              )}
-            </div>
-            <div className="grid min-h-[520px] items-end gap-8 p-6 md:grid-cols-[1.35fr_.65fr] md:p-10" style={{ background: "var(--preview-bg)", color: "var(--preview-text)" }}>
-              <div>
-                <p className="mb-6 font-mono text-[10px] uppercase tracking-[0.14em]" style={{ color: "var(--preview-muted)" }}>Full-stack developer · Mauritius</p>
-                <h2 className="display text-[clamp(3.5rem,9vw,7.5rem)] font-semibold uppercase leading-[0.86] tracking-[-0.075em]">
-                  I build
-                  <span className="block" style={{ color: "var(--preview-accent)" }}>digital things.</span>
-                </h2>
+              <span>{direction.note}</span>
+            </header>
+            <div className="palette-frame">
+              <nav className="palette-nav" aria-label={`${direction.name} sample navigation`}>
+                <span>E/P.</span>
+                <div><span>Projects</span><span>Experiences</span><span>Photos</span></div>
+              </nav>
+              <div className="palette-hero">
+                <div>
+                  <p className="palette-eyebrow">Full-stack developer / Mauritius</p>
+                  <h3>I&apos;m Emmanuel.<span>I build useful software.</span></h3>
+                </div>
+                <div className="palette-intro">
+                  <p>Computer Science student and full-stack developer building practical software and documenting what I learn.</p>
+                  <span className="palette-action">Explore my work <ArrowUpRight size={12} aria-hidden="true" /></span>
+                </div>
               </div>
-              <div className="pb-3">
-                <p className="max-w-[420px] text-[16px] leading-7" style={{ color: "var(--preview-muted)" }}>
-                  Computer Science student and full-stack developer building practical web applications and learning how software works from end to end.
-                </p>
-                <button type="button" className="mt-7 h-12 rounded-full px-5 text-sm font-medium" style={{ background: "var(--preview-accent)", color: direction.name === "Direction A" ? "#101827" : "#fff" }}>
-                  Explore work
-                </button>
+              <div className="palette-build">
+                <header><span>01 / Build</span><span>Things I&apos;ve been making</span></header>
+                <div>
+                  {projects.map((project, index) => (
+                    <p key={project.slug}><span>0{index + 1}</span>{project.name}<span>{project.categories[0]}</span></p>
+                  ))}
+                </div>
               </div>
+              <div className="palette-personal">
+                <section>
+                  <p className="palette-eyebrow">02 / Learn</p>
+                  <h4>Outside the code, the story keeps going.</h4>
+                  <p>Conferences, workshops, and moments that shape how I think about building.</p>
+                </section>
+                <section>
+                  <p className="palette-eyebrow">03 / Notice</p>
+                  <div className="palette-note">
+                    <p>A place for the things I notice away from a screen.</p>
+                    <span>Photography / Journal</span>
+                  </div>
+                </section>
+              </div>
+              <footer className="palette-footer">
+                <p>A good place to start</p>
+                <span>Curious about what I&apos;m working on?</span>
+                <button type="button">Get in touch <ArrowUpRight size={12} aria-hidden="true" /></button>
+              </footer>
             </div>
           </section>
         ))}

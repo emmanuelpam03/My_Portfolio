@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import type { Project } from "@/data/projects";
 
 export function ProjectGrid({ projects }: { projects: Project[] }) {
   const [category, setCategory] = useState("All");
-  const [active, setActive] = useState(0);
   const categories = ["All", "Full-Stack", "AI", "Frontend", "Backend", "E-Commerce", "Real-Time", "Other"];
   const visible = category === "All"
     ? projects
@@ -34,15 +34,12 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
       </div>
 
       {visible.length > 0 ? (
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_42%]">
-          <div className="border-t border-border">
+        <div className="mt-10 border-t border-border">
             {visible.map((project, index) => (
               <Link
                 key={project.slug}
                 href={`/projects/${project.slug}`}
-                onMouseEnter={() => setActive(index)}
-                onFocus={() => setActive(index)}
-                className="group grid gap-4 border-b border-border py-7 md:grid-cols-[56px_1fr]"
+                className="group grid gap-4 border-b border-border py-7 md:grid-cols-[56px_1fr_28px]"
               >
                 <p className="font-mono text-[11px] text-muted">0{index + 1}</p>
                 <div>
@@ -50,7 +47,6 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
                     <h2 className="display text-[clamp(2rem,4vw,3.75rem)] font-semibold leading-[0.95] tracking-[-0.055em] transition-transform duration-300 group-hover:translate-x-2">
                       {project.name}
                     </h2>
-                    <ArrowUpRight size={20} className="mt-1 shrink-0 text-muted transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
                   </div>
                   <p className="mt-4 max-w-[560px] text-sm leading-6 text-secondary">{project.description}</p>
                   <div className="mt-5 flex flex-wrap gap-2">
@@ -60,22 +56,21 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
                       </span>
                     ))}
                   </div>
+                  {project.coverUrl && (
+                    <div className="relative mt-7 aspect-[16/8] max-w-[760px] overflow-hidden border border-border bg-surface-secondary">
+                      <Image
+                        src={project.coverUrl}
+                        alt={`${project.name} project`}
+                        fill
+                        sizes="(max-width: 760px) 100vw, 58vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
+                    </div>
+                  )}
                 </div>
+                <ArrowUpRight size={20} className="mt-1 justify-self-end text-muted transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
               </Link>
             ))}
-          </div>
-          <div className="hidden lg:block">
-            <div className="sticky top-24 aspect-[4/5] overflow-hidden rounded-[3px] border border-border bg-surface-secondary">
-              {visible[active] && (
-                <div className="flex h-full items-center p-8">
-                  <div className="w-full rounded-[2px] border border-border bg-surface p-5 shadow-[0_24px_60px_rgba(0,0,0,0.12)]">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">{visible[active].categories.join(" · ")}</p>
-                    <p className="display mt-5 text-[clamp(2.25rem,5vw,4.5rem)] font-semibold leading-[0.92] tracking-[-0.06em]">{visible[active].name}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       ) : (
         <div className="mt-8 border-y border-border py-16 text-center text-sm text-secondary">No projects in this category yet.</div>

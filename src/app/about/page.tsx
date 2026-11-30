@@ -28,7 +28,7 @@ export default async function AboutPage() {
           <div className="mt-10 space-y-6 text-[16px] leading-8 text-secondary">
             <p>
               I&apos;m {profile?.name ?? "Emmanuel Pam"}, a Computer Science student at {profile?.university ?? "Middlesex University Mauritius"}
-              and a full-stack developer based in {profile?.location ?? "Mauritius"}.
+              {" "}and a full-stack developer based in {profile?.location ?? "Mauritius"}.
             </p>
             <p>
               I enjoy building practical web applications, working with authentication and
@@ -47,13 +47,22 @@ export default async function AboutPage() {
               <p className="mt-2 text-[13px] text-muted">Expected graduation: {profile?.graduationYear ?? 2028}</p>
             </div>
           </section>
-          <section className="mt-12 border-t border-border pt-8" aria-labelledby="contact">
-            <h2 id="contact" className="text-[21px] font-semibold">Contact</h2>
+          <section id="contact" className="mt-12 border-t border-border pt-8 scroll-mt-24" aria-labelledby="contact-heading">
+            <h2 id="contact-heading" className="text-[21px] font-semibold">Contact</h2>
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-              <a href="https://github.com/emmanuelpam03" target="_blank" rel="noreferrer" className="text-secondary underline decoration-border underline-offset-4 hover:text-primary">
+              <a href={profile?.githubUrl ?? "https://github.com/emmanuelpam03"} target="_blank" rel="noreferrer" className="text-secondary underline decoration-border underline-offset-4 hover:text-primary">
                 GitHub
               </a>
-              <span className="text-muted">Email to be configured in the CMS</span>
+              {profile?.linkedinUrl && (
+                <a href={profile.linkedinUrl} target="_blank" rel="noreferrer" className="text-secondary underline decoration-border underline-offset-4 hover:text-primary">
+                  LinkedIn
+                </a>
+              )}
+              {profile?.email && (
+                <a href={`mailto:${profile.email}`} className="text-secondary underline decoration-border underline-offset-4 hover:text-primary">
+                  Email
+                </a>
+              )}
             </div>
           </section>
         </div>

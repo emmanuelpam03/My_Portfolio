@@ -8,6 +8,7 @@ export type Project = {
   status: "Completed" | "In progress";
   github: string;
   live?: string;
+  coverUrl?: string | null;
 };
 
 export const projects: Project[] = [

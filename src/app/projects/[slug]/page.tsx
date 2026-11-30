@@ -5,6 +5,89 @@ import { Reveal } from "@/components/motion/reveal";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getPublishedProject } from "@/lib/queries/public";
+import { projects as initialProjects } from "@/data/projects";
+
+type ProjectPageData = {
+  slug: string;
+  title: string;
+  summary: string;
+  description: string;
+  status: string;
+  categories: string[];
+  githubUrl: string | null;
+  liveUrl: string | null;
+  coverUrl: string | null;
+  coverAlt: string | null;
+  overview: string | null;
+  features: string | null;
+  implementation: string | null;
+  challenges: string | null;
+  lessons: string | null;
+  technologies: string[];
+  images: { url: string; alt: string; caption: string | null }[];
+};
+
+async function getProjectPageData(slug: string): Promise<ProjectPageData | null> {
+  const project = await getPublishedProject(slug);
+  if (project) {
+    const images = [
+      ...(project.coverUrl
+        ? [{ url: project.coverUrl, alt: project.coverAlt ?? `${project.title} project`, caption: null }]
+        : []),
+      ...project.media.map((item) => ({
+        url: item.url,
+        alt: item.alt ?? "",
+        caption: item.caption,
+      })),
+    ].filter((image, index, collection) =>
+      collection.findIndex((candidate) => candidate.url === image.url) === index
+    );
+
+    return {
+      slug: project.slug,
+      title: project.title,
+      summary: project.summary,
+      description: project.description ?? project.summary,
+      status: project.status,
+      categories: project.categories.map((category) => category.name),
+      githubUrl: project.githubUrl,
+      liveUrl: project.liveUrl,
+      coverUrl: project.coverUrl,
+      coverAlt: project.coverAlt,
+      overview: project.overview,
+      features: project.features,
+      implementation: project.implementation,
+      challenges: project.challenges,
+      lessons: project.lessons,
+      technologies: project.technologies.map((item) => item.technology.name),
+      images,
+    };
+  }
+
+  if (process.env.DATABASE_URL) return null;
+  const projectFallback = initialProjects.find((item) => item.slug === slug);
+  if (!projectFallback) return null;
+
+  return {
+    slug: projectFallback.slug,
+    title: projectFallback.name,
+    summary: projectFallback.summary,
+    description: projectFallback.description,
+    status: projectFallback.status,
+    categories: projectFallback.categories,
+    githubUrl: projectFallback.github,
+    liveUrl: projectFallback.live ?? null,
+    coverUrl: null,
+    coverAlt: null,
+    overview: null,
+    features: null,
+    implementation: null,
+    challenges: null,
+    lessons: null,
+    technologies: projectFallback.technologies,
+    images: [],
+  };
+}
 
 export async function generateMetadata({
   params,
@@ -12,7 +95,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await getPublishedProject(slug);
+  const project = await getProjectPageData(slug);
   return project
     ? { title: project.title, description: project.summary }
     : { title: "Project not found" };
@@ -24,7 +107,7 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await getPublishedProject(slug);
+  const project = await getProjectPageData(slug);
   if (!project) notFound();
 
   return (
@@ -33,21 +116,19 @@ export default async function ProjectDetailPage({
       <Link href="/projects" className="inline-flex items-center gap-2 text-sm text-secondary hover:text-primary">
         <ArrowLeft size={15} /> All projects
       </Link>
-      <header className="grid min-h-[420px] items-end pb-12 md:grid-cols-[1fr_360px]">
-        <div>
-          <p data-enter className="mb-5 font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-            {project.categories.map((category) => category.name).join(" · ") || "Project"}
-          </p>
-          <h1 data-enter className="display display-tight max-w-[940px] text-[clamp(4rem,10vw,8.5rem)] font-semibold">{project.title}</h1>
+      <header className="project-detail-header">
+        <div data-enter>
+          <p className="eyebrow">{project.categories.join(" · ") || "Project"}</p>
+          <h1 className="project-detail-title">{project.title}</h1>
         </div>
-        <div data-enter className="pb-2">
-          <p className="text-[16px] leading-7 text-secondary">{project.description ?? project.summary}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-          {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium text-primary hover:bg-[var(--surface-secondary)]">
+        <div data-enter className="project-detail-intro">
+          <p>{project.summary}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+          {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer" className="text-link border-b border-border">
             GitHub <ExternalLink size={14} />
           </a>}
           {project.liveUrl && (
-            <a href={project.liveUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-[var(--accent-foreground)]">
+            <a href={project.liveUrl} target="_blank" rel="noreferrer" className="text-link border-b border-border">
               View live <ExternalLink size={14} />
             </a>
           )}
@@ -55,48 +136,51 @@ export default async function ProjectDetailPage({
         </div>
       </header>
 
-      <Reveal>
-        <div className="aspect-[16/8] overflow-hidden rounded-[3px] border border-border bg-surface-secondary">
-          {project.coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={project.coverUrl} alt={`${project.title} application preview`} className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center p-6">
-              <div className="w-[78%] rounded-[3px] border border-border bg-surface p-6 shadow-[0_30px_80px_rgba(0,0,0,0.14)]">
-                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">{project.status}</p>
-                <p className="display mt-4 text-[clamp(2.25rem,6vw,6rem)] font-semibold leading-[0.9] tracking-[-0.06em]">{project.title}</p>
-              </div>
-            </div>
-          )}
-        </div>
-      </Reveal>
+      {project.images.length > 0 && (
+        <Reveal className={`project-gallery project-gallery-count-${Math.min(project.images.length, 3)}`}>
+          {project.images.map((image, index) => (
+            <figure key={image.url} className={index === 0 ? "project-gallery-primary" : ""}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={image.url} alt={image.alt} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+              {image.caption && <figcaption>{image.caption}</figcaption>}
+            </figure>
+          ))}
+        </Reveal>
+      )}
 
-      <Reveal className="mt-24 grid gap-12 md:grid-cols-[220px_1fr]">
-        <aside>
-          <h2 className="text-sm font-medium text-primary">Details</h2>
-          <dl className="mt-4 space-y-4 text-sm">
-            <div>
-              <dt className="text-muted">Status</dt>
-              <dd className="mt-1 text-secondary">{project.status}</dd>
-            </div>
-          </dl>
-        </aside>
-        <div className="max-w-[720px]">
-          <h2 className="text-[27px] font-semibold tracking-[-0.025em]">Overview</h2>
-          <p className="mt-5 text-[16px] leading-7 text-secondary">{project.overview ?? project.description ?? project.summary}</p>
-          {project.slug === "forge" && (
-            <p className="mt-4 text-sm leading-6 text-muted">
-              RAG is part of the project&apos;s direction and should be described as completed only after it has been implemented and verified.
-            </p>
-          )}
-          <h2 className="mt-12 text-[27px] font-semibold tracking-[-0.025em]">Technologies</h2>
-          <div className="mt-5 flex flex-wrap gap-2">
-            {project.technologies.map((item) => (
-              <span key={item.technology.id} className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-[12px] text-secondary">
-                {item.technology.name}
-              </span>
-            ))}
+      <Reveal className="project-detail-content">
+        <aside className="project-detail-facts">
+          <div>
+            <p className="project-detail-label">Status</p>
+            <p>{project.status}</p>
           </div>
+          {project.technologies.length > 0 && <div>
+            <p className="project-detail-label">Built with</p>
+            <p>{project.technologies.join(" · ")}</p>
+          </div>}
+        </aside>
+        <div className="project-detail-story">
+          <section>
+            <p className="project-detail-label">Overview</p>
+            <h2>{project.overview ?? project.description}</h2>
+          </section>
+          {[
+            ["Features", project.features],
+            ["Implementation", project.implementation],
+            ["Challenges", project.challenges],
+            ["What I learned", project.lessons],
+          ].map(([label, content]) => content && (
+            <section key={label}>
+              <p className="project-detail-label">{label}</p>
+              <p className="project-detail-copy">{content}</p>
+            </section>
+          ))}
+          {project.technologies.length > 0 && (
+            <section className="project-detail-stack">
+              <p className="project-detail-label">Technologies</p>
+              <div>{project.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div>
+            </section>
+          )}
         </div>
       </Reveal>
     </article>

@@ -12,10 +12,26 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return experience ? { title: experience.title, description: experience.summary } : { title: "Experience not found" };
 }
 
+function getExperienceImages(experience: NonNullable<Awaited<ReturnType<typeof getPublishedExperience>>>) {
+  return [
+    ...(experience.coverUrl
+      ? [{ url: experience.coverUrl, alt: experience.coverAlt ?? "", caption: null }]
+      : []),
+    ...experience.media.map((item) => ({
+      url: item.url,
+      alt: item.alt ?? "",
+      caption: item.caption,
+    })),
+  ].filter((image, index, collection) =>
+    collection.findIndex((candidate) => candidate.url === image.url) === index
+  );
+}
+
 export default async function ExperienceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const experience = await getPublishedExperience(slug);
   if (!experience) notFound();
+  const images = getExperienceImages(experience);
 
   return (
     <PageEntrance>
@@ -37,9 +53,16 @@ export default async function ExperienceDetailPage({ params }: { params: Promise
           </p>
         )}
       </header>
-      {experience.coverUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <Reveal><img src={experience.coverUrl} alt={experience.coverAlt ?? ""} className="mt-12 aspect-[16/8] w-full rounded-[3px] border border-border object-cover" /></Reveal>
+      {images.length > 0 && (
+        <Reveal className="experience-gallery">
+          {images.map((image, index) => (
+            <figure key={image.url}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={image.url} alt={image.alt} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+              {image.caption && <figcaption>{image.caption}</figcaption>}
+            </figure>
+          ))}
+        </Reveal>
       )}
       {experience.content && (
         <Reveal><div className="container-reading mt-16 text-[17px] leading-8 text-secondary [&_h2]:mt-10 [&_h2]:mb-4 [&_h2]:display [&_h2]:text-[32px] [&_h2]:font-semibold [&_h2]:text-primary [&_p]:mb-6 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: experience.content }} /></Reveal>

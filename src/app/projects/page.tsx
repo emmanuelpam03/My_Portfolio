@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ProjectGrid } from "@/components/projects/project-grid";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { getPublishedProjects } from "@/lib/queries/public";
+import { projects as initialProjects } from "@/data/projects";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -10,16 +11,21 @@ export const metadata: Metadata = {
 
 export default async function ProjectsPage() {
   const dbProjects = await getPublishedProjects();
-  const projects = dbProjects.map((project) => ({
-    slug: project.slug,
-    name: project.title,
-    summary: project.summary,
-    description: project.description ?? project.summary,
-    categories: project.categories.map((category) => category.name),
-    technologies: project.technologies.map((item) => item.technology.name),
-    status: project.status === "In progress" ? "In progress" as const : "Completed" as const,
-    github: project.githubUrl ?? "",
-  }));
+  const projects = dbProjects.length > 0
+    ? dbProjects.map((project) => ({
+        slug: project.slug,
+        name: project.title,
+        summary: project.summary,
+        description: project.description ?? project.summary,
+        categories: project.categories.map((category) => category.name),
+        technologies: project.technologies.map((item) => item.technology.name),
+        status: project.status === "In progress" ? "In progress" as const : "Completed" as const,
+        github: project.githubUrl ?? "",
+        coverUrl: project.coverUrl,
+      }))
+    : !process.env.DATABASE_URL
+      ? initialProjects
+      : [];
   return (
     <PageEntrance>
       <div className="container-site pt-12 pb-24 md:pt-16">

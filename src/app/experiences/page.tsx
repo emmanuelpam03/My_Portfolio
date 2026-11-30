@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { getPublishedExperiences } from "@/lib/queries/public";
 import { PageEntrance } from "@/components/motion/page-entrance";
@@ -33,7 +34,14 @@ export default async function ExperiencesPage() {
         <div className="mt-12 border-t border-border">
           {experiences.map((experience, index) => (
             <Reveal key={experience.id}>
-              <Link href={`/experiences/${experience.slug}`} className="group grid gap-5 border-b border-border py-8 md:grid-cols-[100px_160px_1fr_40px] md:items-start">
+              <Link
+                href={`/experiences/${experience.slug}`}
+                className={`group grid gap-5 border-b border-border py-8 md:items-start ${
+                  experience.coverUrl || experience.media[0]?.url
+                    ? "md:grid-cols-[72px_140px_minmax(0,1fr)_220px_32px]"
+                    : "md:grid-cols-[72px_140px_minmax(0,1fr)_32px]"
+                }`}
+              >
                 <p className="font-mono text-[11px] text-muted">0{index + 1}</p>
                 <p className="text-[13px] text-muted">
                   {experience.eventDate ? experience.eventDate.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : experience.category ?? "Experience"}
@@ -42,6 +50,16 @@ export default async function ExperiencesPage() {
                   <h2 className="display text-[clamp(2rem,5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.055em]">{experience.title}</h2>
                   <p className="mt-4 max-w-[680px] text-sm leading-6 text-secondary">{experience.summary}</p>
                 </div>
+                {(experience.coverUrl || experience.media[0]?.url) && (
+                  <div className="experience-entry-image relative">
+                    <Image
+                      src={experience.coverUrl ?? experience.media[0]?.url ?? ""}
+                      alt={experience.coverAlt ?? experience.media[0]?.alt ?? ""}
+                      fill
+                      sizes="(max-width: 760px) 100vw, 220px"
+                    />
+                  </div>
+                )}
                 <ArrowUpRight className="justify-self-end text-muted transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
               </Link>
             </Reveal>
