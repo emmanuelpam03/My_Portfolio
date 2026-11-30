@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Instrument_Serif, Inter, Geist_Mono } from "next/font/google";
+import { Caveat, DM_Sans, Syne } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -7,25 +7,22 @@ import { CommandMenu } from "@/components/navigation/command-menu";
 import { Suspense } from "react";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const syne = Syne({
+  variable: "--font-syne",
   subsets: ["latin"],
+  weight: ["700", "800"],
 });
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  weight: "400",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const caveat = Caveat({
+  variable: "--font-caveat",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "600",
 });
 
 export const metadata: Metadata = {
@@ -41,12 +38,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${instrumentSerif.variable} ${inter.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${syne.variable} ${dmSans.variable} ${caveat.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full">
         <ThemeProvider>
-          <Suspense fallback={<header className="h-[76px] border-b border-border bg-background max-md:h-16" />}>
+          <Suspense fallback={<header className="lagoon-header h-[76px]" />}>
             <SiteHeader />
           </Suspense>
           <main className="min-h-[calc(100vh-76px)]">{children}</main>

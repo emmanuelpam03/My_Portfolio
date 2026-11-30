@@ -16,7 +16,7 @@ export function ThemeToggle() {
     return (
       <button
         type="button"
-        className="grid size-9 place-items-center rounded-lg border border-border text-secondary"
+        className="lagoon-control"
         aria-label="Choose theme"
       >
         <Monitor size={16} />
@@ -30,7 +30,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="grid size-9 place-items-center rounded-lg border border-border text-secondary hover:bg-[var(--surface-hover)] hover:text-primary"
+      className="lagoon-control"
       onClick={() => setTheme(nextTheme)}
       aria-label={`Current theme: ${theme}. Switch to ${nextTheme} theme`}
       title={`Theme: ${theme}`}

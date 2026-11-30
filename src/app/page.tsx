@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { getProfile, getPublishedExperiences, getPublishedPhotos, getPublishedProjects } from "@/lib/queries/public";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { getProfile, getPublishedPhotos, getPublishedProjects } from "@/lib/queries/public";
 import { projects as initialProjects } from "@/data/projects";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { Reveal } from "@/components/motion/reveal";
@@ -14,11 +14,24 @@ type HomeProject = {
   coverUrl?: string | null;
 };
 
+function OrbitMark() {
+  return (
+    <div className="lagoon-orbit lagoon-orbit-home" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs>
+          <path id="lagoon-orbit-text" d="M100 100m-72 0a72 72 0 1 1 144 0a72 72 0 1 1-144 0" />
+        </defs>
+        <circle cx="100" cy="100" r="100" />
+        <text><textPath href="#lagoon-orbit-text">FULL-STACK DEVELOPER · MAURITIUS · </textPath></text>
+      </svg>
+    </div>
+  );
+}
+
 export default async function Home() {
-  const [profile, dbProjects, experiences, photos] = await Promise.all([
+  const [profile, dbProjects, photos] = await Promise.all([
     getProfile(),
     getPublishedProjects(),
-    getPublishedExperiences(),
     getPublishedPhotos(),
   ]);
   const projects: HomeProject[] = dbProjects.length > 0
@@ -37,152 +50,158 @@ export default async function Home() {
           slug: project.slug,
         }))
       : [];
+  const technologies = dbProjects.length > 0
+    ? [...new Set(dbProjects.flatMap((project) => project.technologies.map((item) => item.technology.name)))]
+    : !process.env.DATABASE_URL
+      ? [...new Set(initialProjects.flatMap((project) => project.technologies))]
+      : [];
+  const portrait = photos[0];
+  const journalPhoto = photos[1];
+  const name = profile?.name ?? "Emmanuel";
+  const introduction = profile?.introduction ??
+    `Full-stack developer and Computer Science student at ${profile?.university ?? "Middlesex University Mauritius"}. I enjoy shaping a rough idea into a polished digital product.`;
 
   return (
     <PageEntrance>
-      <div>
-        <section className="container-site home-intro">
-          <div className="home-intro-main">
-            <p data-enter className="eyebrow">
-              <span className="eyebrow-mark" aria-hidden="true" />
-              {profile?.role ?? "Full-stack developer"} <span aria-hidden="true">/</span> {profile?.location ?? "Mauritius"}
-            </p>
-            <h1 data-enter className="home-title">
-              I&apos;m Emmanuel.
-              <span>I build useful software.</span>
-            </h1>
-          </div>
-          <div data-enter className="home-intro-aside">
-            <p className="home-intro-copy">
-              {profile?.introduction ??
-                "I enjoy building useful software, learning new technologies, and documenting my journey as a developer."}
-            </p>
-            <p className="home-intro-meta">
-              {profile?.secondaryRole ?? "Computer Science student"} · {profile?.university ?? "Middlesex University Mauritius"}
-            </p>
-            {profile?.availabilityEnabled && profile.availability && (
-              <p className="availability-note"><span aria-hidden="true" />{profile.availability}</p>
+      <div className="lagoon-page lagoon-home">
+        <section className="lagoon-home-hero" aria-labelledby="home-title">
+          <div className="lagoon-hero-circle lagoon-hero-circle-large" aria-hidden="true" />
+          <div className="lagoon-hero-circle lagoon-hero-circle-small" aria-hidden="true" />
+          <div className="lagoon-portrait">
+            {portrait ? (
+              <Image
+                src={portrait.url}
+                alt={portrait.alt}
+                fill
+                priority
+                sizes="(max-width: 700px) 68vw, 320px"
+                className="lagoon-portrait-image"
+              />
+            ) : (
+              <span className="lagoon-portrait-monogram" aria-hidden="true">
+                {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
+              </span>
             )}
-            <Link href="/projects" className="text-link home-work-link">
-              Explore my work <ArrowDownRight size={16} aria-hidden="true" />
-            </Link>
+            {portrait && (portrait.caption || portrait.title) && (
+              <span className="lagoon-portrait-caption">{portrait.caption || portrait.title}</span>
+            )}
           </div>
-          <div className="home-thread" aria-label="Three parts of my journey">
-            <Link href="/projects"><span>01</span> Build</Link>
-            <Link href="/experiences"><span>02</span> Learn</Link>
-            <Link href="/photos"><span>03</span> Notice</Link>
+          <OrbitMark />
+
+          <div className="lagoon-hero-copy">
+            <p data-enter className="lagoon-hero-eyebrow">
+              Hello, I&apos;m {name}
+            </p>
+            <h1 data-enter id="home-title">
+              I turn ideas into <span>useful software.</span>
+            </h1>
+            <p data-enter className="lagoon-hero-intro">{introduction}</p>
+            <div data-enter className="lagoon-hero-actions">
+              <Link href="/projects" className="lagoon-button lagoon-button-coral">
+                Explore my work <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              <Link href="/photos" className="lagoon-button lagoon-button-outline">
+                Life, off-screen
+              </Link>
+            </div>
           </div>
+
+          {technologies.length > 0 && (
+            <Reveal className="lagoon-tech-strip">
+              <div
+                className="lagoon-tech-viewport"
+                role="region"
+                aria-label="Technologies used across my projects"
+                tabIndex={0}
+              >
+                <div className="lagoon-tech-track">
+                  {[0, 1].map((copy) => (
+                    <ul
+                      key={copy}
+                      className="lagoon-tech-list"
+                      aria-hidden={copy === 1 ? true : undefined}
+                      aria-label={copy === 0 ? "Project technologies" : undefined}
+                    >
+                      {technologies.slice(0, 8).map((technology) => (
+                        <li key={technology}>
+                          {technology}
+                          <span className="lagoon-tech-dot" aria-hidden="true">·</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          )}
         </section>
 
-        <section className="container-site work-section" aria-labelledby="selected-work">
-          <Reveal className="section-heading">
-            <div>
-              <p className="eyebrow">01 <span>/</span> Build</p>
-              <h2 id="selected-work" className="section-title">Things I&apos;ve been making</h2>
-            </div>
-            <Link href="/projects" className="text-link section-heading-link">
-              All projects <ArrowUpRight size={15} aria-hidden="true" />
+        <section className="lagoon-home-work lagoon-section-wrap" aria-labelledby="home-work-title">
+          <header className="lagoon-section-heading">
+            <p className="lagoon-kicker">01 / Selected work</p>
+            <h2 id="home-work-title">Made with <span>care.</span></h2>
+            <Link href="/projects" className="lagoon-text-link">
+              Every project <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-          </Reveal>
-
+          </header>
           {projects.length > 0 ? (
-            <div className="work-list">
+            <div className="lagoon-home-projects">
               {projects.map((project, index) => (
                 <Reveal key={project.slug}>
-                  <article className="work-entry">
-                    <Link href={`/projects/${project.slug}`} className="work-entry-link">
-                      <div className="work-entry-number">0{index + 1}</div>
-                      <div className="work-entry-body">
-                        <div className="work-entry-titleline">
-                          <h3>{project.name}</h3>
-                          <span className="work-entry-category">{project.category}</span>
-                        </div>
-                        <p>{project.description}</p>
-                      </div>
-                      {project.coverUrl ? (
-                        <div className="work-entry-image">
-                          <Image
-                            src={project.coverUrl}
-                            alt={`${project.name} project`}
-                            width={720}
-                            height={450}
-                            sizes="(max-width: 760px) 100vw, 36vw"
-                          />
-                        </div>
-                      ) : (
-                        <span className="work-entry-arrow" aria-hidden="true">
-                          <ArrowUpRight size={19} />
-                        </span>
-                      )}
-                    </Link>
-                  </article>
+                  <Link href={`/projects/${project.slug}`} className={`lagoon-home-project lagoon-project-tone-${index % 3}`}>
+                    <span className="lagoon-project-meta">0{index + 1} / {project.category}</span>
+                    <span className="lagoon-project-name">{project.name}</span>
+                    <span className="lagoon-project-summary">{project.description}</span>
+                    {project.coverUrl && (
+                      <span className="lagoon-project-cover">
+                        <Image src={project.coverUrl} alt={`${project.name} project`} fill sizes="(max-width: 760px) 100vw, 40vw" />
+                      </span>
+                    )}
+                    <ArrowUpRight className="lagoon-project-arrow" size={22} aria-hidden="true" />
+                  </Link>
                 </Reveal>
               ))}
             </div>
           ) : (
-            <p className="editorial-empty">Projects will appear here as they&apos;re published.</p>
+            <p className="lagoon-empty">Published projects will appear here.</p>
           )}
         </section>
 
-        <section className="journey-section" aria-label="Learning and noticing">
-          <div className="container-site journey-grid">
-            <Reveal className="journey-note">
-              <p className="eyebrow">02 <span>/</span> Learn</p>
-              <h2>Outside the code, the story keeps going.</h2>
-              <p>Conferences, workshops, and moments that shape how I think about building.</p>
-              {experiences.length > 0 ? (
-                <div className="journey-latest">
-                  <p className="journey-latest-label">Latest note</p>
-                  <Link href={`/experiences/${experiences[0].slug}`} className="text-link">
-                    {experiences[0].title} <ArrowUpRight size={15} aria-hidden="true" />
-                  </Link>
-                </div>
-              ) : (
-                <Link href="/experiences" className="text-link journey-quiet-link">
-                  Read about experiences <ArrowUpRight size={15} aria-hidden="true" />
-                </Link>
-              )}
+        <section className="lagoon-home-outside" aria-label="Experiences and life offline">
+          <div className="lagoon-section-wrap lagoon-outside-inner">
+            <Reveal>
+              <p className="lagoon-kicker">02 / The road so far</p>
+              <h2>Life beyond the <span>laptop.</span></h2>
+              <p>Conferences, workshops, and curious detours—each one shaping how I think and build.</p>
+              <Link href="/experiences" className="lagoon-button lagoon-button-outline">
+                See where I&apos;ve been <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </Reveal>
-
-            <Reveal className="noticing-note">
-              <div className="noticing-note-top">
-                <p className="eyebrow">03 <span>/</span> Notice</p>
-                <Link href="/photos" className="text-link">
-                  Photography <ArrowUpRight size={15} aria-hidden="true" />
-                </Link>
-              </div>
-              {photos.length > 0 ? (
-                <Link href="/photos" className="noticing-photo">
-                  <Image
-                    src={photos[0].url}
-                    alt={photos[0].alt}
-                    width={800}
-                    height={520}
-                    sizes="(max-width: 760px) 100vw, 48vw"
-                  />
-                  {(photos[0].caption || photos[0].title) && (
-                    <span>{photos[0].caption || photos[0].title}</span>
-                  )}
+            <Reveal className="lagoon-outside-photo">
+              {journalPhoto ? (
+                <Link href="/photos" aria-label="Open the photography journal">
+                  <Image src={journalPhoto.url} alt={journalPhoto.alt} fill sizes="(max-width: 700px) 90vw, 440px" />
+                  <span>{journalPhoto.caption || journalPhoto.title}</span>
                 </Link>
               ) : (
-                <div className="noticing-copy">
-                  <p className="editorial">A place for the things I notice away from a screen.</p>
-                  <Link href="/photos" className="text-link">See the photo journal <ArrowUpRight size={15} aria-hidden="true" /></Link>
-                </div>
+                <Link href="/photos" className="lagoon-outside-note">
+                  Life happens away from the screen.
+                  <span>Open the photo journal <ArrowUpRight size={15} aria-hidden="true" /></span>
+                </Link>
               )}
             </Reveal>
           </div>
         </section>
 
-        <section className="container-site closing-note">
-          <Reveal className="closing-note-inner">
-            <p className="eyebrow">A good place to start</p>
-            <h2>Curious about what I&apos;m working on?</h2>
-            <div className="closing-links">
-              <Link href="/about" className="text-link">A little about me <ArrowUpRight size={15} aria-hidden="true" /></Link>
-              <a href={profile?.email ? `mailto:${profile.email}` : "/about#contact"} className="text-link">Get in touch <ArrowUpRight size={15} aria-hidden="true" /></a>
-            </div>
-          </Reveal>
+        <section className="lagoon-home-contact lagoon-section-wrap">
+          <p className="lagoon-kicker">03 / A little more</p>
+          <h2>Good work starts with a good conversation.</h2>
+          <div>
+            <Link href="/about" className="lagoon-button lagoon-button-coral">
+              A bit about me <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href="/about#contact" className="lagoon-text-link">Get in touch <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </div>
         </section>
       </div>
     </PageEntrance>

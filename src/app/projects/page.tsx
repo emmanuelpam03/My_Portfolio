@@ -28,17 +28,13 @@ export default async function ProjectsPage() {
       : [];
   return (
     <PageEntrance>
-      <div className="container-site pt-12 pb-24 md:pt-16">
-        <header className="grid min-h-[320px] items-end pb-10 md:grid-cols-[1fr_360px]">
-          <div>
-            <p data-enter className="mb-5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Index / 01</p>
-            <h1 data-enter className="display display-tight text-[clamp(4.5rem,12vw,9.5rem)] font-semibold uppercase">Projects.</h1>
-          </div>
-          <p data-enter className="mb-3 max-w-[360px] text-[16px] leading-7 text-secondary">
-            Applications, experiments, and lessons from turning ideas into software.
-          </p>
+      <div className="lagoon-page lagoon-projects-page">
+        <header className="lagoon-projects-heading lagoon-section-wrap">
+          <h1 data-enter>Things I <span>made.</span></h1>
         </header>
-        <ProjectGrid projects={projects} />
+        <div className="lagoon-section-wrap lagoon-projects-content">
+          <ProjectGrid projects={projects} />
+        </div>
       </div>
     </PageEntrance>
   );
