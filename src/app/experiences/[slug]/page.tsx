@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getPublishedExperience } from "@/lib/queries/public";
+import { PageEntrance } from "@/components/motion/page-entrance";
+import { Reveal } from "@/components/motion/reveal";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -15,15 +18,16 @@ export default async function ExperienceDetailPage({ params }: { params: Promise
   if (!experience) notFound();
 
   return (
-    <article className="container-site pt-16 md:pt-20">
-      <a href="/experiences" className="inline-flex items-center gap-2 text-sm text-secondary hover:text-primary">
+    <PageEntrance>
+    <article className="container-site pt-10 pb-24 md:pt-16">
+      <Link href="/experiences" className="inline-flex items-center gap-2 text-sm text-secondary hover:text-primary">
         <ArrowLeft size={15} /> Back to experiences
-      </a>
-      <header className="container-reading mx-0 mt-10 md:ml-[220px]">
+      </Link>
+      <header data-enter className="mt-16 max-w-[980px]">
         <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-accent">
           {experience.category ?? "Experience"}
         </p>
-        <h1 className="editorial mt-4 text-[36px] font-semibold leading-[1.12] md:text-[48px]">{experience.title}</h1>
+        <h1 className="display mt-5 text-[clamp(4rem,10vw,8.5rem)] font-semibold leading-[0.88] tracking-[-0.07em]">{experience.title}</h1>
         <p className="mt-5 text-[18px] leading-7 text-secondary">{experience.summary}</p>
         {(experience.eventDate || experience.location) && (
           <p className="mt-4 text-[13px] text-muted">
@@ -35,11 +39,12 @@ export default async function ExperienceDetailPage({ params }: { params: Promise
       </header>
       {experience.coverUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={experience.coverUrl} alt={experience.coverAlt ?? ""} className="mt-12 aspect-[16/8] w-full rounded-[12px] border border-border object-cover" />
+        <Reveal><img src={experience.coverUrl} alt={experience.coverAlt ?? ""} className="mt-12 aspect-[16/8] w-full rounded-[3px] border border-border object-cover" /></Reveal>
       )}
       {experience.content && (
-        <div className="container-reading mt-12 text-[16px] leading-7 text-secondary [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-[27px] [&_h2]:font-semibold [&_h2]:text-primary [&_p]:mb-5 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: experience.content }} />
+        <Reveal><div className="container-reading mt-16 text-[17px] leading-8 text-secondary [&_h2]:mt-10 [&_h2]:mb-4 [&_h2]:display [&_h2]:text-[32px] [&_h2]:font-semibold [&_h2]:text-primary [&_p]:mb-6 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: experience.content }} /></Reveal>
       )}
     </article>
+    </PageEntrance>
   );
 }

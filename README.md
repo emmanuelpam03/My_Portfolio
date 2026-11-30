@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Emmanuel Pam Portfolio
 
-## Getting Started
+A production-oriented personal portfolio and CMS built with Next.js, TypeScript, Tailwind CSS, Prisma, PostgreSQL, Better Auth, and Cloudinary.
 
-First, run the development server:
+## Features
+
+- Responsive editorial public portfolio
+- Projects, experiences, photography, and About pages
+- Published-only database content and private drafts
+- Light, dark, and system themes
+- Global keyboard command menu
+- Secure Better Auth administrator login
+- CMS for projects, experiences, photography, and profile settings
+- TipTap rich-text articles
+- Cloudinary image uploads
+- Zod validation and sanitized rich-text HTML
+- Dynamic metadata, robots rules, and sitemap
+
+## Requirements
+
+- Node.js 20 or later
+- npm
+- PostgreSQL
+- A Cloudinary account for photography uploads
+
+## Local setup
+
+```bash
+npm install
+cp .env.example .env
+```
+
+Configure `.env` before starting.
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `BETTER_AUTH_SECRET` | Long random Better Auth secret |
+| `BETTER_AUTH_URL` | Local or production application URL |
+| `NEXT_PUBLIC_APP_URL` | Public application URL used by the auth client |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+
+Generate an auth secret with `openssl rand -base64 32`.
+
+## Database setup
+
+```bash
+npm run prisma:generate
+npm run prisma:migrate
+npm run prisma:seed
+```
+
+For production:
+
+```bash
+npx prisma migrate deploy
+npm run prisma:seed
+```
+
+The seed creates Emmanuel's profile defaults and the three supplied projects. It does not invent employment, events, certifications, or achievements.
+
+## Create the first administrator
+
+```bash
+ADMIN_EMAIL="owner@example.com" \
+ADMIN_PASSWORD="a-strong-password" \
+ADMIN_NAME="Emmanuel Pam" \
+npm run admin:create
+```
+
+The script creates a Better Auth user and assigns the `admin` role. Remove temporary credentials from the shell or secret manager after use.
+
+## Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. Open `http://localhost:3000/admin/login` to sign in.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## CMS usage
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Create projects under `/admin/projects`; leave Published unchecked for drafts.
+- Publish or unpublish projects and experiences from their edit forms.
+- Add event articles under `/admin/experiences`.
+- Upload genuine photographs under `/admin/photos` with meaningful alternative text.
+- Update profile, social links, availability, and homepage interests under `/admin/profile`.
 
-## Learn More
+Draft and unpublished content is excluded from public queries.
 
-To learn more about Next.js, take a look at the following resources:
+## Testing
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run lint
+npm run test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Database-backed workflows require `DATABASE_URL` and administrator credentials.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Provision PostgreSQL and Cloudinary.
+2. Set all environment variables in the production environment.
+3. Set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the HTTPS production origin.
+4. Apply migrations with `npx prisma migrate deploy`.
+5. Deploy with `npm run build`.
+6. Create the administrator securely outside source control.
+7. Configure a custom domain and HTTPS only after approval.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Do not deploy publicly or connect production credentials until Emmanuel explicitly approves deployment.

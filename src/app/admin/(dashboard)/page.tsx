@@ -4,7 +4,7 @@ export default function AdminDashboardPage() {
   return (
     <div>
       <h1 className="text-[32px] font-semibold tracking-[-0.025em]">Dashboard</h1>
-      <p className="mt-2 text-sm text-secondary">Manage Emmanuel's portfolio content.</p>
+      <p className="mt-2 text-sm text-secondary">Manage Emmanuel&apos;s portfolio content.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {[
           ["/admin/projects", "Projects", "Create, edit, draft, and publish projects"],

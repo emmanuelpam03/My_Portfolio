@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { getPublishedExperiences } from "@/lib/queries/public";
+import { PageEntrance } from "@/components/motion/page-entrance";
+import { Reveal } from "@/components/motion/reveal";
 
 export const metadata: Metadata = {
   title: "Experiences",
@@ -9,33 +13,42 @@ export const metadata: Metadata = {
 export default async function ExperiencesPage() {
   const experiences = await getPublishedExperiences();
   return (
-    <div className="container-site pt-16 md:pt-20">
-      <header className="max-w-[720px]">
-        <h1 className="editorial text-[36px] font-semibold leading-[1.12] md:text-[48px]">Experiences</h1>
-        <p className="mt-5 text-[18px] leading-7 text-secondary">
-          Conferences, workshops, events, and moments that shape my journey as a developer.
+    <PageEntrance>
+    <div className="container-site pt-12 pb-24 md:pt-16">
+      <header className="grid min-h-[360px] items-end pb-10 md:grid-cols-[1fr_360px]">
+        <div>
+          <p data-enter className="mb-5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Journal / 02</p>
+          <h1 data-enter className="display display-tight text-[clamp(4.25rem,12vw,10rem)] font-semibold">Journey.</h1>
+        </div>
+        <p data-enter className="mb-3 max-w-[360px] text-[16px] leading-7 text-secondary">
+          Conferences, hackathons, workshops, and moments that shape the work.
         </p>
       </header>
       {experiences.length === 0 ? (
-        <div className="mt-12 rounded-[12px] border border-border bg-surface px-6 py-16 text-center">
-          <p className="text-base font-medium text-primary">No experiences published yet</p>
-          <p className="mt-2 text-sm text-secondary">New experiences will appear here as they are added.</p>
+        <div className="mt-12 border-y border-border py-16 text-center">
+          <p className="display text-[clamp(2.25rem,5vw,4rem)] font-semibold tracking-[-0.05em]">The next chapter is unwritten.</p>
+          <p className="mt-3 text-sm text-secondary">New experiences will appear here as they are added.</p>
         </div>
       ) : (
-        <div className="mt-12 divide-y divide-border border-y border-border">
-          {experiences.map((experience) => (
-            <a key={experience.id} href={`/experiences/${experience.slug}`} className="grid gap-3 py-7 md:grid-cols-[160px_1fr]">
-              <p className="text-[13px] text-muted">
-                {experience.eventDate ? experience.eventDate.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : experience.category ?? "Experience"}
-              </p>
-              <div>
-                <h2 className="text-[21px] font-semibold">{experience.title}</h2>
-                <p className="mt-2 text-sm leading-6 text-secondary">{experience.summary}</p>
-              </div>
-            </a>
+        <div className="mt-12 border-t border-border">
+          {experiences.map((experience, index) => (
+            <Reveal key={experience.id}>
+              <Link href={`/experiences/${experience.slug}`} className="group grid gap-5 border-b border-border py-8 md:grid-cols-[100px_160px_1fr_40px] md:items-start">
+                <p className="font-mono text-[11px] text-muted">0{index + 1}</p>
+                <p className="text-[13px] text-muted">
+                  {experience.eventDate ? experience.eventDate.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : experience.category ?? "Experience"}
+                </p>
+                <div>
+                  <h2 className="display text-[clamp(2rem,5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.055em]">{experience.title}</h2>
+                  <p className="mt-4 max-w-[680px] text-sm leading-6 text-secondary">{experience.summary}</p>
+                </div>
+                <ArrowUpRight className="justify-self-end text-muted transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
+              </Link>
+            </Reveal>
           ))}
         </div>
       )}
     </div>
+    </PageEntrance>
   );
 }

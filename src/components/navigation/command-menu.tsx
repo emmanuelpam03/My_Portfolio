@@ -37,6 +37,7 @@ export function CommandMenu({
         event.preventDefault();
         setOpen((value) => !value);
       }
+      if (event.key === "Escape") setOpen(false);
     };
     const openMenu = () => setOpen(true);
     window.addEventListener("keydown", onKeyDown);
@@ -58,7 +59,8 @@ export function CommandMenu({
   return (
     <div
       className="fixed inset-0 z-[100] flex items-start justify-center bg-black/25 px-4 pt-[14vh]"
-      role="presentation"
+      role="dialog"
+      aria-modal="true"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setOpen(false);
       }}

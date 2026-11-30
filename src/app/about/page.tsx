@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getProfile } from "@/lib/queries/public";
+import { PageEntrance } from "@/components/motion/page-entrance";
+import { Reveal } from "@/components/motion/reveal";
 
 export const metadata: Metadata = {
   title: "About",
@@ -9,18 +11,23 @@ export const metadata: Metadata = {
 export default async function AboutPage() {
   const profile = await getProfile();
   return (
-    <div className="container-site pt-16 md:pt-20">
-      <div className="grid gap-12 md:grid-cols-[220px_1fr]">
-        <aside>
-          <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-secondary">About</p>
-        </aside>
-        <div className="container-reading mx-0">
-          <h1 className="editorial text-[36px] font-semibold leading-[1.12] md:text-[48px]">
+    <PageEntrance>
+    <div className="container-site pt-12 pb-24 md:pt-16">
+      <header className="grid min-h-[420px] items-end pb-12 md:grid-cols-[220px_1fr]">
+        <p data-enter className="mb-5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted md:mb-3">Profile / 05</p>
+        <h1 data-enter className="display display-tight text-[clamp(4.25rem,11vw,9.5rem)] font-semibold">
+          Curious by<br />default.
+        </h1>
+      </header>
+      <Reveal className="grid gap-12 border-t border-border pt-12 md:grid-cols-[220px_1fr]">
+        <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-muted">A little context</p>
+        <div className="max-w-[760px]">
+          <p className="editorial text-[clamp(2.25rem,5vw,4.75rem)] leading-[1]">
             Building useful software and learning how things work.
-          </h1>
-          <div className="mt-8 space-y-6 text-[16px] leading-7 text-secondary">
+          </p>
+          <div className="mt-10 space-y-6 text-[16px] leading-8 text-secondary">
             <p>
-              I'm {profile?.name ?? "Emmanuel Pam"}, a Computer Science student at {profile?.university ?? "Middlesex University Mauritius"}
+              I&apos;m {profile?.name ?? "Emmanuel Pam"}, a Computer Science student at {profile?.university ?? "Middlesex University Mauritius"}
               and a full-stack developer based in {profile?.location ?? "Mauritius"}.
             </p>
             <p>
@@ -32,7 +39,7 @@ export default async function AboutPage() {
               This portfolio documents projects and developer experiences as I continue learning.
             </p>
           </div>
-          <section className="mt-12 border-t border-border pt-8" aria-labelledby="education">
+          <section className="mt-16 border-t border-border pt-8" aria-labelledby="education">
             <h2 id="education" className="text-[21px] font-semibold">Education</h2>
             <div className="mt-5 border-l border-border pl-5">
               <p className="font-medium text-primary">BSc Computer Science</p>
@@ -50,7 +57,8 @@ export default async function AboutPage() {
             </div>
           </section>
         </div>
-      </div>
+      </Reveal>
     </div>
+    </PageEntrance>
   );
 }

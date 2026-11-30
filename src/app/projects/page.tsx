@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProjectGrid } from "@/components/projects/project-grid";
+import { PageEntrance } from "@/components/motion/page-entrance";
 import { getPublishedProjects } from "@/lib/queries/public";
 
 export const metadata: Metadata = {
@@ -20,15 +21,19 @@ export default async function ProjectsPage() {
     github: project.githubUrl ?? "",
   }));
   return (
-    <div className="container-site pt-16 md:pt-20">
-      <header className="max-w-[720px]">
-        <h1 className="editorial text-[36px] font-semibold leading-[1.12] md:text-[48px]">Projects</h1>
-        <p className="mt-5 text-[18px] leading-7 text-secondary">
-          A collection of applications I've built, experiments I've tried, and problems I've worked on solving.
-        </p>
-      </header>
-
-      <ProjectGrid projects={projects} />
-    </div>
+    <PageEntrance>
+      <div className="container-site pt-12 pb-24 md:pt-16">
+        <header className="grid min-h-[320px] items-end pb-10 md:grid-cols-[1fr_360px]">
+          <div>
+            <p data-enter className="mb-5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Index / 01</p>
+            <h1 data-enter className="display display-tight text-[clamp(4.5rem,12vw,9.5rem)] font-semibold uppercase">Projects.</h1>
+          </div>
+          <p data-enter className="mb-3 max-w-[360px] text-[16px] leading-7 text-secondary">
+            Applications, experiments, and lessons from turning ideas into software.
+          </p>
+        </header>
+        <ProjectGrid projects={projects} />
+      </div>
+    </PageEntrance>
   );
 }
