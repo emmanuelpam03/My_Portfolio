@@ -19,10 +19,14 @@ function OrbitMark() {
     <div className="lagoon-orbit lagoon-orbit-home" aria-hidden="true">
       <svg viewBox="0 0 200 200">
         <defs>
-          <path id="lagoon-orbit-text" d="M100 100m-72 0a72 72 0 1 1 144 0a72 72 0 1 1-144 0" />
+          <path id="lagoon-orbit-text" d="M100 100m0 80a80 80 0 1 1 0-160a80 80 0 1 1 0 160" />
         </defs>
         <circle cx="100" cy="100" r="100" />
-        <text><textPath href="#lagoon-orbit-text">FULL-STACK DEVELOPER · MAURITIUS · </textPath></text>
+        <text>
+          <textPath href="#lagoon-orbit-text" startOffset="50%" textAnchor="middle">
+            FULL-STACK
+          </textPath>
+        </text>
       </svg>
     </div>
   );
@@ -93,7 +97,7 @@ export default async function Home() {
               Hello, I&apos;m {name}
             </p>
             <h1 data-enter id="home-title">
-              I build <span>useful software.</span>
+              From “what if?” to <span>“it works.”</span>
             </h1>
             <p data-enter className="lagoon-hero-intro">{introduction}</p>
             <div data-enter className="lagoon-hero-actions">
