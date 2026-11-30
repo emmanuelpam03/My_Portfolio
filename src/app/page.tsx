@@ -93,7 +93,7 @@ export default async function Home() {
               Hello, I&apos;m {name}
             </p>
             <h1 data-enter id="home-title">
-              I turn ideas into <span>useful software.</span>
+              I build <span>useful software.</span>
             </h1>
             <p data-enter className="lagoon-hero-intro">{introduction}</p>
             <div data-enter className="lagoon-hero-actions">
