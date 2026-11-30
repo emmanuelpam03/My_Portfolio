@@ -1,69 +1,99 @@
-import Image from "next/image";
-
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div>
+      <section className="container-site pt-20 md:pt-[104px]">
+        <p className="mb-7 text-[12px] font-medium uppercase tracking-[0.12em] text-secondary">
+          Full-stack developer · Mauritius
+        </p>
+        <h1 className="editorial max-w-[760px] text-[42px] leading-[1.04] font-semibold sm:text-[52px] md:text-[64px]">
+          Hey, I'm Emmanuel.
+        </h1>
+        <p className="mt-7 max-w-[720px] text-[18px] leading-[1.65] text-secondary md:text-[21px]">
+          I'm a Computer Science student and full-stack developer. I enjoy building web
+          applications, experimenting with AI, and learning how to turn ideas into useful products.
+        </p>
+        <p className="mt-4 text-sm text-muted">
+          Currently studying at Middlesex University Mauritius.
+        </p>
+        <div className="mt-9 flex flex-wrap items-center gap-3">
+          <a href="/projects" className="inline-flex h-11 items-center rounded-lg bg-accent px-[18px] text-sm font-medium text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)]">
+            Explore my work
+          </a>
+          <a href="/about" className="inline-flex h-11 items-center rounded-lg border border-border px-[18px] text-sm font-medium text-primary hover:bg-[var(--surface-secondary)]">
+            Get in touch
+          </a>
+          <a href="https://github.com/emmanuelpam03" target="_blank" rel="noreferrer" className="ml-1 text-sm font-medium text-secondary underline decoration-border underline-offset-4 hover:text-primary">
+            GitHub
+          </a>
+        </div>
+      </section>
+
+      <section className="container-site mt-24 md:mt-[104px]" aria-labelledby="selected-projects">
+        <div className="mb-8 flex items-end justify-between gap-6">
+          <div>
+            <h2 id="selected-projects" className="text-[27px] font-semibold leading-[1.2] tracking-[-0.025em] md:text-[32px]">
+              Selected Projects
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-secondary">A few things I've built and learned from.</p>
+          </div>
+          <a href="/projects" className="hidden text-sm font-medium text-secondary underline decoration-border underline-offset-4 hover:text-primary sm:block">
+            View all
+          </a>
+        </div>
+        <div className="grid gap-8 md:grid-cols-3">
+          {[
+            ["Linky", "A real-time messaging application with private conversations and group chats.", "Full-Stack", "linky"],
+            ["Forge", "An AI agent application exploring conversational AI and external tools.", "AI / Full-Stack", "forge"],
+            ["Clothing E-Commerce", "A full-stack clothing store with accounts, products, cart, and orders.", "Full-Stack", "clothing-e-commerce-platform"],
+          ].map(([name, description, category, slug]) => (
+            <a key={slug} href={`/projects/${slug}`} className="group block">
+              <div className="aspect-[16/10] overflow-hidden rounded-[10px] border border-border bg-surface-secondary">
+                <div className="flex h-full items-center justify-center p-6">
+                  <div className="w-full max-w-[180px] rounded-lg border border-border bg-surface p-3 shadow-[0_8px_24px_rgba(0,0,0,0.04)]">
+                    <div className="mb-3 h-1.5 w-10 rounded-full bg-accent/50" />
+                    <div className="space-y-2">
+                      <div className="h-2 rounded-full bg-border" />
+                      <div className="h-2 w-4/5 rounded-full bg-border" />
+                      <div className="h-2 w-2/3 rounded-full bg-border" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-4">
+                <div className="flex items-start justify-between gap-4">
+                  <h3 className="text-[19px] font-semibold tracking-[-0.02em]">{name}</h3>
+                  <span className="mt-1 whitespace-nowrap text-[12px] text-muted">{category}</span>
+                </div>
+                <p className="mt-2 text-sm leading-6 text-secondary">{description}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className="container-site mt-24 border-t border-border pt-12 md:mt-[104px]">
+        <div className="grid gap-6 md:grid-cols-[220px_1fr]">
+          <h2 className="text-[27px] font-semibold tracking-[-0.025em]">Currently exploring</h2>
+          <p className="max-w-[620px] text-base leading-7 text-secondary">
+            AI agents, retrieval-augmented generation, PostgreSQL vector search, real-time
+            applications, and modern full-stack architecture.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="container-site mt-24 md:mt-[104px]">
+        <div className="grid gap-8 border-t border-border pt-12 md:grid-cols-[220px_1fr]">
+          <p className="text-sm font-medium text-secondary">A little about me</p>
+          <div>
+            <p className="editorial max-w-[640px] text-[28px] leading-[1.35] font-medium">
+              I'm interested in how useful software is designed, built, secured, and maintained.
+            </p>
+            <a href="/about" className="mt-5 inline-block text-sm font-medium text-primary underline decoration-border underline-offset-4 hover:text-accent">
+              Read more
+            </a>
+          </div>
         </div>
-      </main>
+      </section>
     </div>
   );
 }
