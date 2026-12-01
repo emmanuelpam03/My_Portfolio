@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getProfile, getPublishedExperiences, getPublishedProjects } from "@/lib/queries/public";
@@ -27,7 +26,6 @@ export default async function Home() {
       }))
     : process.env.DATABASE_URL ? [] : initialProjects.map((project) => ({ ...project, technologies: [] }));
   const name = profile?.name ?? "Emmanuel Pam";
-  const portrait = profile?.homePortrait;
   const byline = [
     profile?.role || "Full-stack developer",
     profile?.secondaryRole || "Computer Science student",
@@ -38,19 +36,12 @@ export default async function Home() {
     <PageEntrance>
       <div className="editorial-layout editorial-home">
         <section className="editorial-home-hero" aria-labelledby="home-title">
-          <div className="editorial-home-identity" data-enter>
-            {portrait && (
-              <span className="editorial-home-avatar">
-                <Image src={portrait.secureUrl} alt={profile?.homePortraitAlt || portrait.alt || ""} fill preload sizes="56px" />
-              </span>
-            )}
-            <div>
-              <h1 id="home-title">{name}</h1>
-              <p className="editorial-meta">{byline}</p>
-            </div>
-          </div>
+          <p data-enter className="editorial-meta editorial-home-byline">{name} · {byline}</p>
+          <h1 id="home-title" data-enter>
+            I build useful software across the stack.
+          </h1>
           <p data-enter className="editorial-lead">
-            {profile?.introduction || "I'm a Computer Science student. I build full-stack web applications and explore practical uses of AI."}
+            {profile?.introduction || "I'm a Computer Science student building full-stack applications and practical AI systems."}
           </p>
           <div data-enter className="editorial-home-actions">
             <Link href="#projects" className="editorial-button is-primary">
@@ -74,7 +65,7 @@ export default async function Home() {
 
         <section id="experiences" tabIndex={-1} className="editorial-home-section" aria-labelledby="home-experiences-title">
           <header className="editorial-section-header">
-            <h2 id="home-experiences-title">Experiences</h2>
+            <h2 id="home-experiences-title">Experience</h2>
           </header>
           <ExperienceList items={experiences} embedded />
         </section>

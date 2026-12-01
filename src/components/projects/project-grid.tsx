@@ -31,6 +31,7 @@ export function ProjectGrid({
   const visible = category === "All"
     ? projects
     : projects.filter((project) => project.categories.includes(category));
+  const displayed = embedded && category === "All" ? visible.slice(0, 3) : visible;
 
   return (
     <>
@@ -43,7 +44,7 @@ export function ProjectGrid({
       )}
       {visible.length > 0 ? (
         <div className={embedded ? "editorial-projects editorial-work-list" : "editorial-projects"}>
-          {visible.map((project, index) => (
+          {displayed.map((project, index) => (
             <article key={project.slug} className={project.coverUrl ? "editorial-project has-cover" : "editorial-project"}>
               {project.coverUrl && (
                 <Link href={`/projects/${project.slug}`} className="editorial-media editorial-project-media" aria-label={`View ${project.name}`}>

@@ -7,9 +7,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/#projects", label: "Projects" },
-  { href: "/#experiences", label: "Experiences" },
+  { href: "/#projects", label: "Work" },
+  { href: "/#experiences", label: "Experience" },
   { href: "/photos", label: "Photos" },
   { href: "/#about", label: "About" },
 ];

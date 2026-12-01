@@ -40,7 +40,7 @@ export function AboutContent({ profile, embedded = false }: {
             <Title id="about-title" data-enter>{embedded ? "About" : name}</Title>
             {profile?.role && <p data-enter>{profile.role}{profile.location ? ` · ${profile.location}` : ""}</p>}
           </header>
-          {(biography.length ? biography : ["Curious by default, I enjoy learning how things work and making them useful for someone else."]).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          {(biography.length ? biography : ["Curious by default, I enjoy learning how things work and making them useful for someone else."]).slice(0, 3).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           {(profile?.degree || profile?.university || profile?.currentInterests) && (
             <dl className="editorial-about-facts">
               {(profile?.degree || profile?.university) && (
@@ -54,7 +54,7 @@ export function AboutContent({ profile, embedded = false }: {
 
       {groups.length > 0 && (
         <Reveal className="editorial-section editorial-about-skills">
-          <SectionTitle>Technical skills</SectionTitle>
+          <SectionTitle>Stack</SectionTitle>
           <div className="editorial-skills">
             {groups.map((group) => (
               <div key={group.label}>

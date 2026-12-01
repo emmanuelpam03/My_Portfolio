@@ -32,7 +32,7 @@ export default async function ProjectsPage() {
       <div className="editorial-layout editorial-index">
         <header className="editorial-page-header">
           <h1 data-enter>Projects</h1>
-          <p data-enter>A collection of things I&apos;ve built, experiments I&apos;ve worked on, and problems I&apos;ve tried to solve.</p>
+          <p data-enter>Selected products, experiments, and software problems I&apos;ve worked through.</p>
         </header>
         <ProjectGrid projects={projects} />
       </div>
