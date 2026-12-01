@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
@@ -31,15 +32,27 @@ export default async function AboutPage() {
   const aboutParagraphs = (profile?.about ?? "").split(/\n+/).map((text) => text.trim()).filter(Boolean);
   const [aboutIntroduction, ...aboutBodyParagraphs] = aboutParagraphs;
   const name = profile?.name ?? "Emmanuel";
+  const portrait = profile?.aboutPortrait;
 
   return (
     <PageEntrance>
       <div className="lagoon-page lagoon-about-page lagoon-section-wrap">
         <section className="lagoon-about-hero">
           <Reveal className="lagoon-about-portrait">
-            <span className="lagoon-about-monogram" aria-hidden="true">
-              {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
-            </span>
+            {portrait ? (
+              <Image
+                src={portrait.secureUrl}
+                alt={profile.aboutPortraitAlt || portrait.alt || `Portrait of ${name}`}
+                fill
+                priority
+                sizes="(max-width: 760px) 90vw, 420px"
+                className="lagoon-portrait-image"
+              />
+            ) : (
+              <span className="lagoon-about-monogram" aria-hidden="true">
+                {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
+              </span>
+            )}
           </Reveal>
 
           <div className="lagoon-about-copy">

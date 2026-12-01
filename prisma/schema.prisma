@@ -176,6 +176,8 @@ model Media {
   projectImages ProjectImage[]
   experiences   Experience[]
   photos        Photo[]
+  homePortraits Profile[]      @relation("HomePortrait")
+  aboutPortraits Profile[]     @relation("AboutPortrait")
 }
 
 model Profile {
@@ -196,6 +198,12 @@ model Profile {
   githubUrl           String?
   linkedinUrl         String?
   email               String?
+  homePortraitId      String?
+  homePortrait        Media?   @relation("HomePortrait", fields: [homePortraitId], references: [id], onDelete: SetNull)
+  homePortraitAlt     String?
+  aboutPortraitId     String?
+  aboutPortrait       Media?   @relation("AboutPortrait", fields: [aboutPortraitId], references: [id], onDelete: SetNull)
+  aboutPortraitAlt    String?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 }

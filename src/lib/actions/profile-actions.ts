@@ -7,11 +7,92 @@ import { requireAdmin } from "@/lib/auth/server";
 import { formCheckboxSchema } from "@/lib/validation/form-checkbox";
 import { linkedinUrlSchema } from "@/lib/validation/profile-url";
 import { parseTechnologyInput } from "@/lib/portfolio-tech-stack";
+import { signImageUpload, verifyImageUpload } from "@/lib/media/upload-image";
+import type { ImageUploadReceipt } from "@/lib/media/direct-upload";
 
 type ProfileActionState = {
   status: "success" | "error";
   message: string;
 };
+
+const portraitFolder = "emmanuel-pam/portraits";
+const portraitInput = z.object({
+  slot: z.enum(["home", "about"]),
+  mediaId: z.string().max(255),
+  alt: z.string().trim().max(300),
+});
+
+function refreshProfilePages() {
+  updateTag("public-profile");
+  updateTag("about-page");
+  revalidatePath("/");
+  revalidatePath("/about");
+  revalidatePath("/admin/profile");
+}
+
+export async function createPortraitUploadSignature() {
+  await requireAdmin();
+  try {
+    return { credentials: signImageUpload(portraitFolder) };
+  } catch {
+    return { error: "Portrait uploads are unavailable. Check the Cloudinary configuration." };
+  }
+}
+
+export async function saveProfilePortrait(
+  input: z.input<typeof portraitInput>,
+  receipt?: ImageUploadReceipt,
+): Promise<ProfileActionState> {
+  await requireAdmin();
+  const parsed = portraitInput.safeParse(input);
+  if (!parsed.success) return { status: "error", message: "Check the portrait selection and alternative text." };
+
+  const { slot, mediaId, alt } = parsed.data;
+  try {
+    const image = receipt ? await verifyImageUpload(receipt, portraitFolder) : null;
+    const saved = await prisma.$transaction(async (transaction) => {
+      const media = image
+        ? await transaction.media.upsert({
+            where: { publicId: image.public_id },
+            create: {
+              publicId: image.public_id,
+              url: image.url,
+              secureUrl: image.secure_url,
+              format: image.format,
+              width: image.width,
+              height: image.height,
+              bytes: image.bytes,
+              alt: alt || null,
+            },
+            update: {},
+            select: { id: true },
+          })
+        : mediaId
+          ? await transaction.media.findUnique({ where: { id: mediaId }, select: { id: true } })
+          : null;
+      if (!media && mediaId) return false;
+
+      const portraitId = media?.id ?? null;
+      const portraitAlt = portraitId && alt ? alt : null;
+      const data = slot === "home"
+        ? { homePortraitId: portraitId, homePortraitAlt: portraitAlt }
+        : { aboutPortraitId: portraitId, aboutPortraitAlt: portraitAlt };
+      await transaction.profile.upsert({
+        where: { id: "profile" },
+        create: { id: "profile", ...data },
+        update: data,
+      });
+      return true;
+    });
+    if (!saved) return { status: "error", message: "That image is no longer available. Choose another image." };
+  } catch (error) {
+    console.error("Profile portrait save failed.", error);
+    return { status: "error", message: "Couldn’t save the portrait. Please try again." };
+  }
+
+  refreshProfilePages();
+  return { status: "success", message: `${slot === "home" ? "Home" : "About"} portrait saved.` };
+}
 
 const profileSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -76,10 +157,6 @@ export async function saveProfile(
     };
   }
 
-  updateTag("public-profile");
-  updateTag("about-page");
-  revalidatePath("/");
-  revalidatePath("/about");
-  revalidatePath("/admin/profile");
+  refreshProfilePages();
   return { status: "success", message: "Profile saved successfully." };
 }

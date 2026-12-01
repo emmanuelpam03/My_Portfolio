@@ -113,6 +113,8 @@ export async function deletePhoto(id: string) {
               projectCovers: true,
               projectImages: true,
               experiences: true,
+              homePortraits: true,
+              aboutPortraits: true,
             },
           },
         },

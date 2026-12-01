@@ -64,6 +64,7 @@ export default async function Home() {
     ? profile.techStack
     : getPortfolioTechStack(projectTechnologies, initialProjects.flatMap((project) => project.technologies));
   const name = profile?.name ?? "Emmanuel";
+  const portrait = profile?.homePortrait;
   const introduction = profile?.introduction ??
     `Full-stack developer and Computer Science student at ${profile?.university ?? "Middlesex University Mauritius"}. I enjoy shaping a rough idea into a polished digital product.`;
 
@@ -74,9 +75,20 @@ export default async function Home() {
           <div className="lagoon-hero-circle lagoon-hero-circle-large" aria-hidden="true" />
           <div className="lagoon-hero-circle lagoon-hero-circle-small" aria-hidden="true" />
           <div className="lagoon-portrait">
-            <span className="lagoon-portrait-monogram" aria-hidden="true">
-              {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
-            </span>
+            {portrait ? (
+              <Image
+                src={portrait.secureUrl}
+                alt={profile.homePortraitAlt || portrait.alt || `Portrait of ${name}`}
+                fill
+                priority
+                sizes="(max-width: 760px) 190px, 300px"
+                className="lagoon-portrait-image"
+              />
+            ) : (
+              <span className="lagoon-portrait-monogram" aria-hidden="true">
+                {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
+              </span>
+            )}
           </div>
           <OrbitMark />
 

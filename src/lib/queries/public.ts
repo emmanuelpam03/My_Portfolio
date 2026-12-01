@@ -125,6 +125,10 @@ export async function getProfile() {
         email: true,
         githubUrl: true,
         linkedinUrl: true,
+        homePortraitAlt: true,
+        homePortrait: { select: { secureUrl: true, alt: true } },
+        aboutPortraitAlt: true,
+        aboutPortrait: { select: { secureUrl: true, alt: true } },
       },
     });
   } catch {
