@@ -1808,7 +1808,7 @@ button:disabled,
   right: 340px;
   width: 200px;
   aspect-ratio: 1;
-  background: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
   animation-delay: -2.5s;
 }
 
