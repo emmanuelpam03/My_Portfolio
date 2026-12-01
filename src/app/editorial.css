@@ -195,27 +195,54 @@
 .editorial-header {
   position: sticky;
   z-index: 50;
-  top: 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
+  top: 12px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 14px auto 0;
 }
 
 .editorial-header-inner {
   display: flex;
-  min-height: 75px;
+  min-height: 58px;
   align-items: center;
-  gap: 24px;
+  gap: 12px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 5px 18px rgb(33 32 29 / 8%);
+}
+
+.dark .editorial-header-inner {
+  box-shadow: 0 7px 20px rgb(0 0 0 / 22%);
 }
 
 .editorial-brand {
-  margin-right: auto;
-  flex-shrink: 0;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 13px 0 4px;
+  border-right: 1px solid var(--border);
   color: var(--primary-text);
-  font-family: var(--font-syne), sans-serif;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
+}
+
+.editorial-brand-mark {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--surface-secondary);
+  color: var(--editorial-link-color);
+  font-family: var(--font-syne), sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
 }
 
 .editorial-nav,
@@ -225,42 +252,41 @@
 }
 
 .editorial-nav {
-  gap: 28px;
+  gap: 2px;
 }
 
 .editorial-nav a,
 .editorial-mobile-nav a {
-  position: relative;
   display: flex;
   min-height: 44px;
   align-items: center;
+  padding-inline: 10px;
+  border-radius: 8px;
   color: var(--secondary-text);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
-  transition: color 180ms ease;
+  transition: color 180ms ease, background-color 180ms ease;
   text-decoration: none;
 }
 
 .editorial-nav a:hover,
-.editorial-mobile-nav a:hover,
-.editorial-nav a[aria-current],
-.editorial-mobile-nav a[aria-current] {
+.editorial-mobile-nav a:hover {
+  background: var(--surface-secondary);
   color: var(--primary-text);
 }
 
-.editorial-nav a[aria-current]::after {
-  position: absolute;
-  right: 0;
-  bottom: 4px;
-  left: 0;
-  height: 2px;
-  background: var(--accent);
-  content: "";
+.editorial-nav a[aria-current],
+.editorial-mobile-nav a[aria-current] {
+  background: var(--surface-secondary);
+  color: var(--editorial-link-color);
 }
 
 .editorial-header-actions {
-  gap: 3px;
+  flex: none;
+  gap: 1px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
 }
 
 .editorial-icon-button {
@@ -931,26 +957,32 @@
   .editorial-masonry { column-count: 2; }
 }
 
-@media (max-width: 860px) {
-  .editorial-header-inner { gap: 12px; }
+@media (max-width: 660px) {
+  .editorial-header {
+    width: min(420px, calc(100% - 24px));
+    max-width: none;
+  }
+
+  .editorial-header-inner { justify-content: space-between; gap: 4px; }
+  .editorial-brand { min-width: 0; padding-right: 0; border: 0; }
+  .editorial-brand-name { line-height: 1.2; }
+  .editorial-header-actions { padding-left: 0; border: 0; }
   .editorial-nav { display: none; }
   .editorial-menu-button { display: inline-grid; }
 
   .editorial-mobile-nav:not([hidden]) {
     position: absolute;
-    right: var(--editorial-gutter);
-    left: var(--editorial-gutter);
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
     display: grid;
-    gap: 2px;
-    padding: 10px;
+    gap: 3px;
+    padding: 8px;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--surface);
     box-shadow: 0 10px 24px rgb(0 0 0 / 15%);
   }
-
-  .editorial-mobile-nav a { padding-inline: 12px; }
-  .editorial-mobile-nav a[aria-current] { border-left: 2px solid var(--accent); }
 }
 
 @media (max-width: 760px) {
@@ -963,11 +995,6 @@
     --editorial-project-title: 25px;
     --editorial-event-title: 23px;
   }
-
-  .editorial-header-placeholder { height: 64px; }
-  .editorial-header-inner { min-height: 63px; gap: 4px; }
-  .editorial-header-actions { gap: 0; }
-  .editorial-brand { min-width: 0; flex-shrink: 1; font-size: 16px; line-height: 1.1; }
 
   .editorial-home-journal,
   .editorial-projects,

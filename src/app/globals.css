@@ -27,24 +27,24 @@
 }
 
 .dark {
-  --background: #071f26;
-  --surface: #123640;
-  --surface-secondary: #0e3039;
-  --surface-hover: #1c434c;
-  --primary-text: #f5ebdd;
-  --secondary-text: #b5c8ca;
-  --muted-text: #8ea5a9;
-  --border: #254750;
-  --strong-border: #53747b;
-  --accent: #ff8066;
-  --accent-hover: #ff9a83;
-  --accent-soft: #47322d;
-  --accent-foreground: #071f26;
-  --accent-quiet: #b5c8ca;
-  --accent-muted: #ff8066;
-  --success: #8db49a;
-  --warning: #ffb36b;
-  --error: #ff8066;
+  --background: #171b1b;
+  --surface: #232928;
+  --surface-secondary: #1e2423;
+  --surface-hover: #303936;
+  --primary-text: #f1eee7;
+  --secondary-text: #bdc4be;
+  --muted-text: #a3aea7;
+  --border: #36403c;
+  --strong-border: #626f69;
+  --accent: #f0a58e;
+  --accent-hover: #ffc4b0;
+  --accent-soft: #40302b;
+  --accent-foreground: #171b1b;
+  --accent-quiet: #bdc4be;
+  --accent-muted: #f0a58e;
+  --success: #a5c3ae;
+  --warning: #eac398;
+  --error: #f3a293;
 }
 
 @theme inline {
@@ -1340,7 +1340,7 @@ button:disabled,
 }
 
 .lagoon-photo-viewer {
-  background: rgb(6 35 43 / 96%);
+  background: rgb(19 23 23 / 96%);
 }
 
 @media (max-width: 760px) {
@@ -1535,7 +1535,7 @@ button:disabled,
   justify-items: center;
   gap: 16px;
   padding: 38px;
-  background: rgb(6 35 43 / 96%);
+  background: rgb(19 23 23 / 96%);
   animation: lagoon-viewer-in 220ms ease both;
 }
 
@@ -1571,7 +1571,7 @@ button:disabled,
   place-items: center;
   border: 1px solid rgb(244 228 193 / 36%);
   border-radius: 50%;
-  background: rgb(14 58 69 / 80%);
+  background: rgb(35 41 40 / 90%);
   color: #f4e4c1;
   cursor: pointer;
   transition:
@@ -1581,7 +1581,7 @@ button:disabled,
 
 .lagoon-viewer-control:hover {
   transform: scale(1.06);
-  background: #0e3a45;
+  background: #303936;
 }
 
 .lagoon-viewer-close {

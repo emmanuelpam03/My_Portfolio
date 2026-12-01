@@ -23,6 +23,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash, () => "");
   const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const mobileNav = useRef<HTMLElement>(null);
 
@@ -34,12 +35,19 @@ export function SiteHeader() {
       setOpen(false);
       menuButton.current?.focus();
     }
+    function closeOnOutsideClick(event: PointerEvent) {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setOpen(false);
+    }
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    window.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("pointerdown", closeOnOutsideClick);
+    };
   }, [open]);
 
-  function navigationLinks() {
-    return links.map(({ href, label }) => {
+  function navigationLinks(mobile = false) {
+    return links.filter(({ href }) => href !== "/" || mobile).map(({ href, label }) => {
       const section = href.split("#")[1];
       const close = () => setOpen(false);
       if (section && pathname === "/") {
@@ -52,9 +60,14 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="editorial-header">
-      <div className="editorial-layout editorial-header-inner">
-        <Link href="/" className="editorial-brand" onClick={() => setOpen(false)}>Emmanuel Pam</Link>
+    <header ref={header} className="editorial-header">
+      <div className="editorial-header-inner">
+        <Link href="/" className="editorial-brand" aria-label="Emmanuel Pam, home"
+          aria-current={pathname === "/" && (!hash || hash === "#top") ? "page" : undefined}
+          onClick={() => setOpen(false)}>
+          <span className="editorial-brand-mark" aria-hidden="true">EP</span>
+          <span className="editorial-brand-name">Emmanuel Pam</span>
+        </Link>
         <nav className="editorial-nav" aria-label="Primary navigation">{navigationLinks()}</nav>
         <div className="editorial-header-actions">
           <button type="button" className="editorial-icon-button" aria-label="Open search" title="Search"
@@ -73,7 +86,7 @@ export function SiteHeader() {
         </div>
       </div>
       <nav ref={mobileNav} id="mobile-navigation" aria-label="Mobile navigation" className="editorial-mobile-nav" hidden={!open}>
-        {navigationLinks()}
+        {navigationLinks(true)}
       </nav>
     </header>
   );
