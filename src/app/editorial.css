@@ -442,12 +442,24 @@
   font-size: 12px;
 }
 
-.dark .editorial-portrait-type :is(.editorial-portrait-initials, p:first-child) {
-  color: #9c3e2d;
+.dark .editorial-portrait-type {
+  background: var(--surface);
+}
+
+.dark .editorial-portrait-type .editorial-portrait-initials {
+  color: var(--accent);
+}
+
+.dark .editorial-portrait-type > div {
+  border-color: var(--border);
+}
+
+.dark .editorial-portrait-type p:first-child {
+  color: var(--primary-text);
 }
 
 .dark .editorial-portrait-type p:last-child {
-  color: #344e54;
+  color: var(--secondary-text);
 }
 
 .editorial-selected {
