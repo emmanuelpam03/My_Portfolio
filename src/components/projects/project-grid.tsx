@@ -42,34 +42,38 @@ export function ProjectGrid({
         </div>
       )}
       {visible.length > 0 ? (
-        <div className="editorial-projects">
+        <div className={embedded ? "editorial-projects editorial-work-list" : "editorial-projects"}>
           {visible.map((project, index) => (
-            <article key={project.slug} className="editorial-project">
-              <Link href={`/projects/${project.slug}`} className="editorial-media editorial-project-media" aria-label={`View ${project.name}`}>
-                {project.coverUrl ? (
+            <article key={project.slug} className={project.coverUrl ? "editorial-project has-cover" : "editorial-project"}>
+              {project.coverUrl && (
+                <Link href={`/projects/${project.slug}`} className="editorial-media editorial-project-media" aria-label={`View ${project.name}`}>
                   <Image src={project.coverUrl} alt={project.coverAlt || `${project.name} screenshot`} fill
-                    loading={!embedded && index < 2 ? "eager" : "lazy"}
+                    loading={index === 0 || (!embedded && index === 1) ? "eager" : "lazy"}
                     sizes={embedded
-                      ? "(max-width: 760px) 95vw, (max-width: 1023px) 50vw, 390px"
+                      ? "(max-width: 760px) 95vw, (max-width: 1100px) 48vw, 500px"
                       : "(max-width: 760px) 95vw, (max-width: 1280px) 50vw, 590px"} />
-                ) : (
-                  <span className="editorial-project-no-image">Preview unavailable</span>
-                )}
-              </Link>
+                </Link>
+              )}
               <div className="editorial-project-copy">
                 <p className="editorial-meta">{[...project.categories.slice(0, 1), project.status].filter(Boolean).join(" · ")}</p>
-                <ProjectTitle><Link href={`/projects/${project.slug}`}>{project.name}</Link></ProjectTitle>
+                <ProjectTitle>
+                  <Link href={`/projects/${project.slug}`}>
+                    {project.name}{embedded && <ArrowUpRight size={17} aria-hidden="true" />}
+                  </Link>
+                </ProjectTitle>
                 <p>{project.summary}</p>
                 {project.technologies.length > 0 && (
                   <ul className="editorial-tags" aria-label="Technologies">
                     {project.technologies.map((technology) => <li key={technology}>{technology}</li>)}
                   </ul>
                 )}
-                <div className="editorial-project-links">
-                  <Link href={`/projects/${project.slug}`} className="editorial-link">View project <ArrowUpRight size={16} aria-hidden="true" /></Link>
-                  {project.github && <a href={project.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>}
-                  {project.live && <a href={project.live} target="_blank" rel="noreferrer">Live site <ArrowUpRight size={14} aria-hidden="true" /></a>}
-                </div>
+                {(!embedded || project.github || project.live) && (
+                  <div className="editorial-project-links">
+                    {!embedded && <Link href={`/projects/${project.slug}`} className="editorial-link">View project <ArrowUpRight size={16} aria-hidden="true" /></Link>}
+                    {project.github && <a href={project.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>}
+                    {project.live && <a href={project.live} target="_blank" rel="noreferrer">Live site <ArrowUpRight size={14} aria-hidden="true" /></a>}
+                  </div>
+                )}
               </div>
             </article>
           ))}

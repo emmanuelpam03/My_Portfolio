@@ -23,10 +23,7 @@ export function SiteFooter() {
     <footer className="editorial-footer">
       <div className="editorial-layout">
         <div className="editorial-footer-main">
-          <div>
-            <h2>Let&apos;s connect.</h2>
-            <p>Have a project, opportunity, or something interesting to discuss? I&apos;d love to hear from you.</p>
-          </div>
+          <h2>Contact</h2>
           <nav aria-label="Contact links">
             <Suspense fallback={<a href={github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>}>
               <ContactLinks />

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("public navigation and command menu are usable", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { level: 1, name: /Building things for the web/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Emmanuel Pam" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Current theme/ })).toBeVisible();
   const navigation = page.getByRole("navigation", { name: "Primary navigation" });
   for (const [label, id] of [["Projects", "projects"], ["Experiences", "experiences"], ["About", "about"]]) {

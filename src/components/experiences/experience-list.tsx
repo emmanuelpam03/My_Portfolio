@@ -33,10 +33,10 @@ export function ExperienceList({ items, embedded = false }: {
                   {experience.eventDate && <><time dateTime={experience.eventDate.toISOString()}>{experience.eventDate.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}</time>{" · "}</>}
                   {experience.category ?? "Experience"}
                 </p>
-                <Title><Link href={href}>{experience.title}</Link></Title>
+                <Title><Link href={href}>{experience.title}{embedded && <ArrowUpRight size={16} aria-hidden="true" />}</Link></Title>
                 {experience.location && <p className="editorial-event-location">{experience.location}</p>}
                 <p>{experience.summary}</p>
-                <Link href={href} className="editorial-link">Read the experience <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                {!embedded && <Link href={href} className="editorial-link">Read the experience <ArrowUpRight size={16} aria-hidden="true" /></Link>}
               </div>
             </article>
           </Reveal>
