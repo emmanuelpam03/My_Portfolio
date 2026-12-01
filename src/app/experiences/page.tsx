@@ -20,7 +20,7 @@ export default async function ExperiencesPage() {
           <h1 data-enter>The <span>road</span> so far.</h1>
         </header>
         {experiences.length === 0 ? (
-          <div className="lagoon-section-wrap lagoon-empty">Published experiences will appear here.</div>
+          <div className="lagoon-section-wrap lagoon-empty">Check back soon for stories from the events and workshops I&apos;ve attended.</div>
         ) : (
           <div className="lagoon-timeline-wrap lagoon-section-wrap">
             <div className="lagoon-timeline-rail" aria-hidden="true"><TimelineProgress /></div>

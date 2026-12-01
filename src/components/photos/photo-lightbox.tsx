@@ -89,7 +89,7 @@ export function PhotoLightbox({ photos }: { photos: Photo[] }) {
     return (
       <div className="lagoon-empty lagoon-photo-empty">
         <p>A collection is forming.</p>
-        <span>Genuine photographs will appear here.</span>
+        <span>Check back soon to see what I&apos;ve been capturing.</span>
       </div>
     );
   }
