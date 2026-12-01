@@ -9,7 +9,7 @@ async function AuthorizedAdminLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
 
   return (
-    <div className="container-site py-10">
+    <div className="admin-dashboard container-site py-10">
       <div className="grid gap-8 md:grid-cols-[220px_1fr]">
         <aside className="h-fit rounded-[14px] border border-border bg-surface p-3">
           <nav className="flex flex-col text-sm" aria-label="Admin navigation">
@@ -21,7 +21,7 @@ async function AuthorizedAdminLayout({ children }: { children: ReactNode }) {
               ["/admin/profile", "Profile"],
               ["/admin/settings", "Settings"],
             ].map(([href, label]) => (
-              <Link key={href} href={href} className="rounded-lg px-3 py-2.5 text-secondary hover:bg-[var(--surface-hover)] hover:text-primary">
+              <Link key={href} href={href} className="rounded-lg px-3 py-2.5 text-secondary hover:bg-[var(--surface-hover)] hover:text-primary focus-visible:bg-[var(--surface-hover)] focus-visible:text-primary">
                 {label}
               </Link>
             ))}

@@ -48,7 +48,7 @@ export function ConfirmDelete({
             type="button"
             onClick={confirm}
             disabled={deleting}
-            className="h-10 rounded-lg bg-[var(--error)] px-4 text-sm font-medium text-white disabled:opacity-60"
+            className="h-10 rounded-lg bg-[var(--error)] px-4 text-sm font-medium text-[var(--accent-foreground)] disabled:opacity-60"
           >
             {deleting ? "Deleting..." : "Delete"}
           </button>

@@ -1495,6 +1495,15 @@ button:disabled,
   }
 }
 
+.dark :is(.admin-dashboard, .lagoon-admin-login-page) {
+  --surface: var(--surface-secondary);
+  color-scheme: dark;
+}
+
+.dark .admin-dashboard :is(input, textarea, select).bg-surface {
+  background-color: var(--background);
+}
+
 .lagoon-admin-login-page {
   display: grid;
   min-height: calc(100svh - 76px);
@@ -1503,19 +1512,30 @@ button:disabled,
 }
 
 .lagoon-admin-login-card {
+  --login-text: var(--accent-foreground);
+  --login-secondary-text: var(--accent-foreground);
+  --login-kicker: var(--accent-quiet);
+  --login-border: var(--accent-foreground);
   width: min(100%, 520px);
   padding: clamp(30px, 6vw, 52px);
   border: 1px solid
-    color-mix(in srgb, var(--accent-foreground) 18%, transparent);
+    color-mix(in srgb, var(--login-border) 18%, transparent);
   border-radius: 36px;
   background: var(--surface);
-  color: var(--accent-foreground);
+  color: var(--login-text);
   box-shadow: 0 24px 80px rgb(6 35 43 / 14%);
+}
+
+.dark .lagoon-admin-login-card {
+  --login-text: var(--primary-text);
+  --login-secondary-text: var(--secondary-text);
+  --login-kicker: var(--accent-muted);
+  --login-border: var(--secondary-text);
 }
 
 .lagoon-admin-login-kicker {
   margin: 0 0 16px;
-  color: var(--accent-quiet);
+  color: var(--login-kicker);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -1534,7 +1554,7 @@ button:disabled,
 .lagoon-admin-login-intro {
   max-width: 42ch;
   margin: 18px 0 0;
-  color: var(--accent-foreground);
+  color: var(--login-secondary-text);
   font-size: 15px;
   line-height: 1.65;
 }
@@ -1551,7 +1571,7 @@ button:disabled,
 }
 
 .lagoon-admin-login-form label {
-  color: var(--accent-foreground);
+  color: var(--login-text);
   font-size: 14px;
   font-weight: 500;
 }
@@ -1561,7 +1581,7 @@ button:disabled,
   min-height: 50px;
   padding: 0 14px;
   border: 1px solid
-    color-mix(in srgb, var(--accent-foreground) 24%, transparent);
+    color-mix(in srgb, var(--login-border) 24%, transparent);
   border-radius: 14px;
   background: var(--background);
   color: var(--primary-text);
@@ -1584,7 +1604,7 @@ button:disabled,
   border-left: 3px solid var(--error);
   border-radius: 8px;
   background: color-mix(in srgb, var(--error) 14%, var(--surface));
-  color: var(--accent-foreground);
+  color: var(--login-text);
   font-size: 14px;
 }
 
@@ -1615,7 +1635,7 @@ button:disabled,
 
 .lagoon-admin-login-note {
   margin: 22px 0 0;
-  color: var(--accent-foreground);
+  color: var(--login-secondary-text);
   font-size: 12px;
   line-height: 1.5;
 }
