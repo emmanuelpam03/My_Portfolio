@@ -50,7 +50,7 @@ async function ExperienceDetailContent({ params }: { params: Promise<{ slug: str
   return (
     <PageEntrance>
       <article className="editorial-layout editorial-detail">
-        <Link href="/experiences" className="editorial-back"><ArrowLeft size={16} aria-hidden="true" /> All experiences</Link>
+        <Link href="/#experiences" className="editorial-back"><ArrowLeft size={16} aria-hidden="true" /> All experiences</Link>
         <header className="editorial-page-header editorial-article-header">
           <p data-enter className="editorial-meta">
             {[experience.category ?? "Experience",

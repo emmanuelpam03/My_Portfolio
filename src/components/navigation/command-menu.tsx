@@ -8,10 +8,10 @@ import { ArrowRight, Moon, Sun, Monitor, Mail, FolderKanban, CalendarDays, Image
 
 const pages = [
   { title: "Home", subtitle: "Go to the homepage", href: "/", icon: ArrowRight },
-  { title: "Projects", subtitle: "Browse software projects", href: "/projects", icon: FolderKanban },
-  { title: "Experiences", subtitle: "Read my developer journey", href: "/experiences", icon: CalendarDays },
+  { title: "Projects", subtitle: "Browse software projects", href: "/#projects", icon: FolderKanban },
+  { title: "Experiences", subtitle: "Read my developer journey", href: "/#experiences", icon: CalendarDays },
   { title: "Photography", subtitle: "View my photos", href: "/photos", icon: ImageIcon },
-  { title: "About", subtitle: "Learn about me", href: "/about", icon: UserRound },
+  { title: "About", subtitle: "Learn about me", href: "/#about", icon: UserRound },
 ];
 
 export function CommandMenu({
@@ -54,6 +54,14 @@ export function CommandMenu({
     action();
   };
 
+  function goToPage(href: string) {
+    if (window.location.pathname === "/" && href.startsWith("/#")) {
+      window.location.assign(href.slice(1));
+    } else {
+      router.push(href);
+    }
+  }
+
   if (!open) return null;
 
   return (
@@ -86,7 +94,7 @@ export function CommandMenu({
               <Command.Item
                 key={item.href}
                 value={`${item.title} ${item.subtitle}`}
-                onSelect={() => run(() => router.push(item.href))}
+                onSelect={() => run(() => goToPage(item.href))}
                 className="flex h-[42px] cursor-pointer items-center gap-3 rounded-lg px-2 text-sm text-secondary data-[selected=true]:bg-[var(--surface-secondary)] data-[selected=true]:text-primary"
               >
                 <item.icon size={16} />

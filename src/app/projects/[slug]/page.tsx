@@ -122,7 +122,7 @@ async function ProjectDetailContent({
   return (
     <PageEntrance>
       <article className="editorial-layout editorial-detail">
-        <Link href="/projects" className="editorial-back"><ArrowLeft size={16} aria-hidden="true" /> All projects</Link>
+        <Link href="/#projects" className="editorial-back"><ArrowLeft size={16} aria-hidden="true" /> All projects</Link>
         <header className="editorial-page-header editorial-case-header">
           <p className="editorial-meta" data-enter>{[...project.categories, project.status].filter(Boolean).join(" · ") || "Project"}</p>
           <h1 data-enter>{project.title}</h1>

@@ -3,10 +3,13 @@ import { test, expect } from "@playwright/test";
 test("public navigation and command menu are usable", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { level: 1, name: /Building things for the web/i })).toBeVisible();
-  await page.getByRole("link", { name: "Projects", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/projects$/);
-  await expect(page.getByRole("heading", { name: /Projects/i })).toBeVisible();
   await expect(page.getByRole("button", { name: /Current theme/ })).toBeVisible();
+  const navigation = page.getByRole("navigation", { name: "Primary navigation" });
+  for (const [label, id] of [["Projects", "projects"], ["Experiences", "experiences"], ["About", "about"]]) {
+    await navigation.getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+    await expect(page.getByRole("heading", { level: 2, name: label, exact: true })).toBeInViewport();
+  }
 
   await page.keyboard.press("Control+k");
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -29,4 +32,8 @@ test("mobile navigation can be opened, dismissed, and used", async ({ page }) =>
   await navigation.getByRole("link", { name: "Photos" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Life, offline." })).toBeVisible();
   await expect(navigation).not.toBeVisible();
+  await openMenu.click();
+  await navigation.getByRole("link", { name: "About" }).click();
+  await expect(page).toHaveURL(/\/#about$/);
+  await expect(page.getByRole("heading", { level: 2, name: "About", exact: true })).toBeInViewport();
 });

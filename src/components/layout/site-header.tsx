@@ -3,19 +3,25 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const links = [
   { href: "/", label: "Home" },
-  { href: "/projects", label: "Projects" },
-  { href: "/experiences", label: "Experiences" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/#experiences", label: "Experiences" },
   { href: "/photos", label: "Photos" },
-  { href: "/about", label: "About" },
+  { href: "/#about", label: "About" },
 ];
+
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash, () => "");
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const mobileNav = useRef<HTMLElement>(null);
@@ -33,16 +39,16 @@ export function SiteHeader() {
   }, [open]);
 
   function navigationLinks() {
-    return links.map(({ href, label }) => (
-      <Link
-        key={href}
-        href={href}
-        aria-current={(pathname === href || (href !== "/" && pathname.startsWith(href + "/"))) ? "page" : undefined}
-        onClick={() => setOpen(false)}
-      >
-        {label}
-      </Link>
-    ));
+    return links.map(({ href, label }) => {
+      const section = href.split("#")[1];
+      const close = () => setOpen(false);
+      if (section && pathname === "/") {
+        return <a key={href} href={`#${section}`} aria-current={hash === `#${section}` ? "location" : undefined} onClick={close}>{label}</a>;
+      }
+      const route = section ? `/${section}` : href;
+      const active = route === "/" ? pathname === "/" && (!hash || hash === "#top") : pathname === route || pathname.startsWith(route + "/");
+      return <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={close}>{label}</Link>;
+    });
   }
 
   return (
