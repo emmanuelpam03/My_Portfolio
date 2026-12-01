@@ -21,6 +21,7 @@ export default async function ProjectsPage() {
         technologies: project.technologies.map((item) => item.technology.name),
         status: project.status === "In progress" ? "In progress" as const : "Completed" as const,
         github: project.githubUrl ?? "",
+        live: project.liveUrl ?? undefined,
         coverUrl: project.coverUrl ?? project.coverMedia?.secureUrl ?? null,
         coverAlt: project.coverAlt,
       }))

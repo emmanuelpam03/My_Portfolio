@@ -36,15 +36,15 @@ async function ExperienceDetailContent({ params }: { params: Promise<{ slug: str
 
   return (
     <PageEntrance>
-    <article className="container-site pt-10 pb-24 md:pt-16">
+    <article className="container-site experience-detail-page pt-10 pb-24 md:pt-16">
       <Link href="/experiences" className="inline-flex items-center gap-2 text-sm text-secondary hover:text-primary">
         <ArrowLeft size={15} /> Back to experiences
       </Link>
-      <header data-enter className="mt-16 max-w-[980px]">
+      <header data-enter>
         <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-accent">
           {experience.category ?? "Experience"}
         </p>
-        <h1 className="display mt-5 text-[clamp(4rem,10vw,8.5rem)] font-semibold leading-[0.88] tracking-[-0.07em]">{experience.title}</h1>
+        <h1 className="display experience-detail-title">{experience.title}</h1>
         <p className="mt-5 text-[18px] leading-7 text-secondary">{experience.summary}</p>
         {(experience.eventDate || experience.location) && (
           <p className="mt-4 text-[13px] text-muted">

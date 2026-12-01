@@ -2,37 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getProfile, getPublishedPhotos, getPublishedProjects } from "@/lib/queries/public";
-import { getPortfolioTechStack } from "@/lib/portfolio-tech-stack";
 import { projects as initialProjects } from "@/data/projects";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { Reveal } from "@/components/motion/reveal";
-
-type HomeProject = {
-  name: string;
-  description: string;
-  category: string;
-  slug: string;
-  coverUrl?: string | null;
-  coverAlt?: string | null;
-};
-
-function OrbitMark() {
-  return (
-    <div className="lagoon-orbit lagoon-orbit-home" aria-hidden="true">
-      <svg viewBox="0 0 200 200">
-        <defs>
-          <path id="lagoon-orbit-text" d="M100 100m0 80a80 80 0 1 1 0-160a80 80 0 1 1 0 160" />
-        </defs>
-        <circle cx="100" cy="100" r="100" />
-        <text>
-          <textPath href="#lagoon-orbit-text" startOffset="50%" textAnchor="middle">
-            FULL-STACK
-          </textPath>
-        </text>
-      </svg>
-    </div>
-  );
-}
+import { ProjectGrid } from "@/components/projects/project-grid";
+import type { Project } from "@/data/projects";
 
 export default async function Home() {
   const [profile, dbProjects, [journalPhoto]] = await Promise.all([
@@ -40,104 +14,60 @@ export default async function Home() {
     getPublishedProjects(),
     getPublishedPhotos(0, 1),
   ]);
-  const projects: HomeProject[] = dbProjects.length > 0
+  const projects: Project[] = dbProjects.length > 0
     ? dbProjects.slice(0, 3).map((project) => ({
-        name: project.title,
-        description: project.description ?? project.summary,
-        category: project.categories[0]?.name ?? "Project",
         slug: project.slug,
+        name: project.title,
+        summary: project.summary,
+        description: project.description ?? project.summary,
+        categories: project.categories.map((category) => category.name),
+        technologies: project.technologies.map((item) => item.technology.name),
+        status: project.status === "In progress" ? "In progress" as const : "Completed" as const,
+        github: project.githubUrl ?? "",
+        live: project.liveUrl ?? undefined,
         coverUrl: project.coverUrl ?? project.coverMedia?.secureUrl ?? null,
         coverAlt: project.coverAlt,
       }))
     : !process.env.DATABASE_URL
-      ? initialProjects.slice(0, 3).map((project) => ({
-          name: project.name,
-          description: project.description,
-          category: project.categories[0] ?? "Project",
-          slug: project.slug,
-        }))
+      ? initialProjects.slice(0, 3)
       : [];
-  const projectTechnologies = dbProjects.flatMap((project) =>
-    project.technologies.map((item) => item.technology.name),
-  );
-  const technologies = profile?.techStack?.length
-    ? profile.techStack
-    : getPortfolioTechStack(projectTechnologies, initialProjects.flatMap((project) => project.technologies));
   const name = profile?.name ?? "Emmanuel";
   const portrait = profile?.homePortrait;
+  const role = [profile?.role, profile?.secondaryRole].filter(Boolean).join(" · ") ||
+    "Full-stack developer · Computer Science student";
   const introduction = profile?.introduction ??
-    `Full-stack developer and Computer Science student at ${profile?.university ?? "Middlesex University Mauritius"}. I enjoy shaping a rough idea into a polished digital product.`;
+    "I enjoy shaping a rough idea into a polished digital product, from the first question to the final details.";
 
   return (
     <PageEntrance>
       <div className="lagoon-page lagoon-home">
         <section className="lagoon-home-hero" aria-labelledby="home-title">
-          <div className="lagoon-hero-circle lagoon-hero-circle-large" aria-hidden="true" />
-          <div className="lagoon-hero-circle lagoon-hero-circle-small" aria-hidden="true" />
-          <div className="lagoon-portrait">
-            {portrait ? (
+          <div className="lagoon-hero-copy">
+            <p data-enter className="lagoon-hero-eyebrow">{role}</p>
+            <h1 data-enter id="home-title">
+              Hi, I&apos;m {name}. <span>I build useful software.</span>
+            </h1>
+            <p data-enter className="lagoon-hero-intro">{introduction}</p>
+            <div data-enter className="lagoon-hero-actions">
+              <Link href="/projects" className="lagoon-button lagoon-button-coral">
+                Explore my projects <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              <Link href="/about#contact" className="lagoon-button lagoon-button-outline">
+                Get in touch
+              </Link>
+            </div>
+          </div>
+          {portrait && (
+            <figure className="lagoon-home-portrait">
               <Image
                 src={portrait.secureUrl}
-                alt={profile.homePortraitAlt || portrait.alt || `Portrait of ${name}`}
+                alt={profile?.homePortraitAlt || portrait.alt || `Portrait of ${name}`}
                 fill
                 priority
                 sizes="(max-width: 760px) 190px, 300px"
                 className="lagoon-portrait-image"
               />
-            ) : (
-              <span className="lagoon-portrait-monogram" aria-hidden="true">
-                {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
-              </span>
-            )}
-          </div>
-          <OrbitMark />
-
-          <div className="lagoon-hero-copy">
-            <p data-enter className="lagoon-hero-eyebrow">
-              Hello, I&apos;m {name}
-            </p>
-            <h1 data-enter id="home-title">
-              Better questions. <span>Better software.</span>
-            </h1>
-            <p data-enter className="lagoon-hero-intro">{introduction}</p>
-            <div data-enter className="lagoon-hero-actions">
-              <Link href="/projects" className="lagoon-button lagoon-button-coral">
-                Explore my work <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <Link href="/photos" className="lagoon-button lagoon-button-outline">
-                Life, off-screen
-              </Link>
-            </div>
-          </div>
-
-          {technologies.length > 0 && (
-            <div className="lagoon-tech-strip">
-              <p className="lagoon-tech-label">My tech stack</p>
-              <div
-                className="lagoon-tech-viewport"
-                role="region"
-                aria-label="Technologies used across my projects"
-                tabIndex={0}
-              >
-                <div className="lagoon-tech-track">
-                  {[0, 1].map((copy) => (
-                    <ul
-                      key={copy}
-                      className="lagoon-tech-list"
-                      aria-hidden={copy === 1 ? true : undefined}
-                      aria-label={copy === 0 ? "Project technologies" : undefined}
-                    >
-                      {technologies.map((technology) => (
-                        <li key={technology}>
-                          {technology}
-                          <span className="lagoon-tech-dot" aria-hidden="true">·</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ))}
-                </div>
-              </div>
-            </div>
+            </figure>
           )}
         </section>
 
@@ -150,23 +80,7 @@ export default async function Home() {
             </Link>
           </header>
           {projects.length > 0 ? (
-            <div className="lagoon-home-projects">
-              {projects.map((project, index) => (
-                <Reveal key={project.slug}>
-                  <Link href={`/projects/${project.slug}`} className={`lagoon-home-project lagoon-project-tone-${index % 3}`}>
-                    <span className="lagoon-project-meta">0{index + 1} / {project.category}</span>
-                    <span className="lagoon-project-name">{project.name}</span>
-                    <span className="lagoon-project-summary">{project.description}</span>
-                    {project.coverUrl && (
-                      <span className="lagoon-project-cover">
-                        <Image src={project.coverUrl} alt={project.coverAlt || `${project.name} project cover`} fill sizes="(max-width: 760px) 100vw, 40vw" />
-                      </span>
-                    )}
-                    <ArrowUpRight className="lagoon-project-arrow" size={22} aria-hidden="true" />
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
+            <ProjectGrid projects={projects} showFilters={false} featured />
           ) : (
             <p className="lagoon-empty">Published projects will appear here.</p>
           )}

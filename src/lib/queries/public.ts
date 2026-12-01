@@ -117,8 +117,13 @@ export async function getProfile() {
       where: { id: "profile" },
       select: {
         name: true,
+        role: true,
+        secondaryRole: true,
         introduction: true,
         university: true,
+        degree: true,
+        graduationYear: true,
+        location: true,
         about: true,
         currentInterests: true,
         techStack: true,

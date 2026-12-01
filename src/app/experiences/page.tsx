@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { getPublishedExperiences } from "@/lib/queries/public";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { Reveal } from "@/components/motion/reveal";
-import { TimelineProgress } from "@/components/experiences/timeline-progress";
 
 export const metadata: Metadata = {
   title: "Experiences",
@@ -22,28 +22,42 @@ export default async function ExperiencesPage() {
         {experiences.length === 0 ? (
           <div className="lagoon-section-wrap lagoon-empty">Check back soon for stories from the events and workshops I&apos;ve attended.</div>
         ) : (
-          <div className="lagoon-timeline-wrap lagoon-section-wrap">
-            <div className="lagoon-timeline-rail" aria-hidden="true"><TimelineProgress /></div>
-            <div id="lagoon-experience-list" className="lagoon-timeline-list">
-              {experiences.map((experience, index) => (
+          <div id="lagoon-experience-list" className="lagoon-experience-list lagoon-section-wrap">
+              {experiences.map((experience) => {
+                const eventImage = experience.coverUrl ?? experience.media[0]?.secureUrl;
+                return (
                 <Reveal key={experience.id}>
-                  <article className={`lagoon-timeline-entry lagoon-event-tone-${index % 3}`}>
-                    <p className="lagoon-timeline-date">
-                      {experience.eventDate
-                        ? experience.eventDate.toLocaleDateString("en-US", { month: "short", year: "numeric" })
-                        : experience.category ?? "Experience"}
-                    </p>
-                    <Link href={`/experiences/${experience.slug}`} className="lagoon-event-card">
-                      <span className="lagoon-event-category">{experience.category ?? "Experience"}</span>
+                  <article className="lagoon-event-card">
+                    {eventImage && (
+                      <Link
+                        href={`/experiences/${experience.slug}`}
+                        className="lagoon-event-image"
+                        aria-label={`Read ${experience.title}`}
+                      >
+                        <Image
+                          src={eventImage}
+                          alt={experience.coverAlt ?? experience.media[0]?.alt ?? `${experience.title} event photograph`}
+                          fill
+                          sizes="(max-width: 760px) 100vw, 36vw"
+                        />
+                      </Link>
+                    )}
+                    <div className="lagoon-event-content">
+                      <p className="lagoon-timeline-date">
+                        {experience.eventDate?.toLocaleDateString("en-US", { month: "long", year: "numeric" }) ?? "Experience"}
+                      </p>
+                      <p className="lagoon-event-category">{experience.category ?? "Experience"}</p>
                       <h2>{experience.title}</h2>
                       {experience.location && <p className="lagoon-event-location">{experience.location}</p>}
                       <p className="lagoon-event-summary">{experience.summary}</p>
-                      <span className="lagoon-event-link">Read the field note <ArrowUpRight size={16} aria-hidden="true" /></span>
-                    </Link>
+                      <Link href={`/experiences/${experience.slug}`} className="lagoon-event-link">
+                        Read the experience <ArrowUpRight size={16} aria-hidden="true" />
+                      </Link>
+                    </div>
                   </article>
                 </Reveal>
-              ))}
-            </div>
+                );
+              })}
           </div>
         )}
       </div>

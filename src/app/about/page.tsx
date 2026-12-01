@@ -37,23 +37,19 @@ export default async function AboutPage() {
   return (
     <PageEntrance>
       <div className="lagoon-page lagoon-about-page lagoon-section-wrap">
-        <section className="lagoon-about-hero">
-          <Reveal className="lagoon-about-portrait">
-            {portrait ? (
+        <section className={`lagoon-about-hero${portrait ? " has-portrait" : ""}`}>
+          {portrait && (
+            <Reveal className="lagoon-about-portrait">
               <Image
                 src={portrait.secureUrl}
-                alt={profile.aboutPortraitAlt || portrait.alt || `Portrait of ${name}`}
+                alt={profile?.aboutPortraitAlt || portrait.alt || `Portrait of ${name}`}
                 fill
                 priority
                 sizes="(max-width: 760px) 90vw, 420px"
                 className="lagoon-portrait-image"
               />
-            ) : (
-              <span className="lagoon-about-monogram" aria-hidden="true">
-                {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
-              </span>
-            )}
-          </Reveal>
+            </Reveal>
+          )}
 
           <div className="lagoon-about-copy">
             <h1 data-enter>Hi, I&apos;m <span>{name}.</span></h1>
@@ -61,6 +57,13 @@ export default async function AboutPage() {
             {aboutBodyParagraphs.map((paragraph, index) => (
               <p key={`${index}-${paragraph.slice(0, 18)}`} className="lagoon-about-body">{paragraph}</p>
             ))}
+            {(profile?.degree || profile?.university) && (
+              <div className="lagoon-about-education">
+                <p className="lagoon-about-label">Education</p>
+                <p>{[profile.degree, profile.university].filter(Boolean).join(" · ")}</p>
+                {profile.graduationYear && <p>Graduation year: {profile.graduationYear}</p>}
+              </div>
+            )}
             {profile?.currentInterests && (
               <p className="lagoon-about-interests">
                 <span>Currently exploring</span>{profile.currentInterests}
