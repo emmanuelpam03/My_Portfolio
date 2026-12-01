@@ -104,7 +104,7 @@ Database-backed workflows require `DATABASE_URL` and administrator credentials.
 ## Deployment
 
 1. Provision PostgreSQL and Cloudinary.
-2. Set all environment variables in the production environment.
+2. Set all environment variables in the production environment. In Vercel, set `sslmode=verify-full` in both `DATABASE_URL` (pooled) and `DIRECT_URL` (direct), preserving the other URL parameters. Apply the same settings to Preview if it uses PostgreSQL.
 3. Set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the HTTPS production origin.
 4. Apply migrations with `npx prisma migrate deploy`.
 5. Deploy with `npm run build`.
