@@ -25,17 +25,22 @@ export async function uploadDirectImage(
   }
   data.set("signature", credentials.signature);
 
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${encodeURIComponent(credentials.cloudName)}/image/upload`,
-    { method: "POST", body: data },
-  );
-  const body: unknown = await response.json();
+  let response: Response;
+  try {
+    response = await fetch(
+      `https://api.cloudinary.com/v1_1/${encodeURIComponent(credentials.cloudName)}/image/upload`,
+      { method: "POST", body: data },
+    );
+  } catch {
+    throw new Error("Could not connect to Cloudinary. Check your connection and try again.");
+  }
+  const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const message = typeof body === "object" && body !== null &&
       "error" in body && typeof body.error === "object" && body.error !== null &&
       "message" in body.error && typeof body.error.message === "string"
       ? body.error.message
-      : "Cloudinary could not upload this image.";
+      : `Cloudinary could not upload this image (HTTP ${response.status}).`;
     throw new Error(message);
   }
 

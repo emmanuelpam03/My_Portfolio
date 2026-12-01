@@ -1,42 +1,45 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth/server";
 import { cloudinary } from "@/lib/cloudinary";
 import { signImageUpload, verifyImageUpload } from "@/lib/media/upload-image";
 import type { ImageUploadReceipt } from "@/lib/media/direct-upload";
+import { readPhotoDetails } from "@/lib/media/photo-details";
 
 const photoFolder = "emmanuel-pam/photography";
-const photoDetails = z.object({
-  title: z.string().trim().min(2).max(160),
-  alt: z.string().trim().min(3).max(300),
-  caption: z.string().trim().max(500),
-});
 
 export async function createPhotoUploadSignature() {
   await requireAdmin();
   try {
     return { credentials: signImageUpload(photoFolder) };
   } catch {
+    console.error("Photo upload signing failed. Check the Cloudinary environment variables.");
     return { error: "Photo uploads are unavailable. Check the Cloudinary configuration." };
   }
 }
 
 export async function saveUploadedPhoto(receipt: ImageUploadReceipt, formData: FormData) {
   await requireAdmin();
-  const details = photoDetails.safeParse({
-    title: formData.get("title"),
-    alt: formData.get("alt"),
-    caption: formData.get("caption") ?? "",
-  });
+  const details = readPhotoDetails(formData);
   if (!details.success) {
-    return { error: "Use 2–160 characters for the title, 3–300 for alternative text, and up to 500 for the caption." };
+    return { error: details.error.issues[0].message };
+  }
+
+  let resource;
+  try {
+    resource = await verifyImageUpload(receipt, photoFolder);
+  } catch (error) {
+    console.error("Cloudinary photo verification failed.", {
+      httpStatus: typeof error === "object" && error !== null && "http_code" in error && typeof error.http_code === "number"
+        ? error.http_code
+        : undefined,
+    });
+    return { error: "The photo reached Cloudinary, but the site could not verify it. Try again to recheck the upload." };
   }
 
   try {
-    const resource = await verifyImageUpload(receipt, photoFolder);
     const { title, alt, caption } = details.data;
     await prisma.$transaction(async (transaction) => {
       const media = await transaction.media.upsert({
@@ -60,8 +63,13 @@ export async function saveUploadedPhoto(receipt: ImageUploadReceipt, formData: F
         update: {},
       });
     });
-  } catch {
-    return { error: "The image uploaded, but the photo could not be saved. Please try again." };
+  } catch (error) {
+    console.error("Saving the verified photo failed.", {
+      code: typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
+        ? error.code
+        : undefined,
+    });
+    return { error: "The photo uploaded and was verified, but the site could not save it to the gallery. Try again to save it." };
   }
   updateTag("published-photos");
   updateTag("about-page");

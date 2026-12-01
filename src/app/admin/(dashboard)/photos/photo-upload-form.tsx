@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { createPhotoUploadSignature, saveUploadedPhoto } from "@/lib/actions/photo-actions";
 import { maxUploadImageBytes, uploadDirectImage, type ImageUploadReceipt } from "@/lib/media/direct-upload";
+import { readPhotoDetails } from "@/lib/media/photo-details";
 
 const acceptedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
@@ -17,8 +18,17 @@ export function PhotoUploadForm() {
     const form = event.currentTarget;
     const data = new FormData(form);
     const file = data.get("file");
-    if (!(file instanceof File) || file.size === 0 || !acceptedTypes.includes(file.type) || file.size > maxUploadImageBytes) {
+    if (!(file instanceof File) || file.size === 0 || !acceptedTypes.includes(file.type)) {
       setMessage({ text: "Choose a JPG, PNG, WebP, or AVIF image up to 10 MB.", error: true });
+      return;
+    }
+    if (file.size > maxUploadImageBytes) {
+      setMessage({ text: "This photo exceeds 10 MB. Choose a smaller copy.", error: true });
+      return;
+    }
+    const details = readPhotoDetails(data);
+    if (!details.success) {
+      setMessage({ text: details.error.issues[0].message, error: true });
       return;
     }
     data.delete("file");
