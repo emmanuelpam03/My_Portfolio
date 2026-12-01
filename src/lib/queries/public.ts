@@ -102,7 +102,7 @@ export async function getPhotoGalleryBatch(offset: number) {
   cacheLife("hours");
   cacheTag("published-photos");
 
-  const batchSize = 14;
+  const batchSize = 11;
   const results = await findPublishedPhotos(offset, batchSize + 1);
   return { photos: results.slice(0, batchSize), hasMore: results.length > batchSize };
 }
