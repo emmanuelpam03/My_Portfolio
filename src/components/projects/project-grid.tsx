@@ -56,7 +56,10 @@ export function ProjectGrid({
                 </Link>
               )}
               <div className="editorial-project-copy">
-                <p className="editorial-meta">{[...project.categories.slice(0, 1), project.status].filter(Boolean).join(" · ")}</p>
+                <p className="editorial-meta">
+                  {embedded && <span className="editorial-project-number">{String(index + 1).padStart(2, "0")}</span>}
+                  {[...project.categories.slice(0, 1), project.status].filter(Boolean).join(" · ")}
+                </p>
                 <ProjectTitle>
                   <Link href={`/projects/${project.slug}`}>
                     {project.name}{embedded && <ArrowUpRight size={17} aria-hidden="true" />}

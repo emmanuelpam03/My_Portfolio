@@ -38,10 +38,10 @@ export default async function Home() {
         <section className="editorial-home-hero" aria-labelledby="home-title">
           <p data-enter className="editorial-meta editorial-home-byline">{name} · {byline}</p>
           <h1 id="home-title" data-enter>
-            I build useful software across the stack.
+            Engineer. Builder. Problem solver.
           </h1>
           <p data-enter className="editorial-lead">
-            {profile?.introduction || "I'm a Computer Science student building full-stack applications and practical AI systems."}
+            {profile?.introduction || "I build full-stack products and practical AI systems, from the database and infrastructure through to the interface."}
           </p>
           <div data-enter className="editorial-home-actions">
             <Link href="#projects" className="editorial-button is-primary">
