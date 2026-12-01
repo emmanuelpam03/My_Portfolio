@@ -1774,8 +1774,6 @@ button:disabled,
 }
 
 .lagoon-home-hero {
-  --hero-orbit-top: 566px;
-  --hero-orbit-right: clamp(16px, calc(50vw - 380px), 245px);
   position: relative;
   display: flex;
   width: min(1280px, 100%);
@@ -1806,11 +1804,11 @@ button:disabled,
 }
 
 .lagoon-hero-circle-small {
-  top: var(--hero-orbit-top);
-  right: var(--hero-orbit-right);
+  top: 312px;
+  right: 340px;
   width: 200px;
   aspect-ratio: 1;
-  background: var(--accent);
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
   animation-delay: -2.5s;
 }
 
@@ -1889,8 +1887,8 @@ button:disabled,
 
 .lagoon-orbit-home {
   z-index: 3;
-  top: var(--hero-orbit-top);
-  right: var(--hero-orbit-right);
+  top: 312px;
+  right: 340px;
 }
 
 .lagoon-hero-copy {
@@ -3336,6 +3334,7 @@ button:disabled,
     top: 205px;
     right: 16px;
     width: 130px;
+    background: var(--accent);
   }
 
   .lagoon-orbit-home {
