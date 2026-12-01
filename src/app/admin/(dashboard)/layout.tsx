@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth/server";
 
+export const instant = false;
+
 async function AuthorizedAdminLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
 
