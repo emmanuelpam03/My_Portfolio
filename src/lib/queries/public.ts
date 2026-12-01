@@ -53,7 +53,7 @@ export async function getPublishedExperiences() {
     return await prisma.experience.findMany({
       where: { published: true },
       orderBy: [{ eventDate: "desc" }, { publishedAt: "desc" }],
-      include: { projects: true, media: true },
+      include: { projects: true, media: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
     });
   } catch {
     return [];
@@ -68,7 +68,7 @@ export async function getPublishedExperience(slug: string) {
   try {
     return await prisma.experience.findFirst({
       where: { slug, published: true },
-      include: { projects: true, media: true },
+      include: { projects: true, media: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
     });
   } catch {
     return null;

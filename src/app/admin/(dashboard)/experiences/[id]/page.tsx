@@ -5,7 +5,10 @@ import { ExperienceForm } from "../experience-form";
 
 async function ExperienceEditor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const experience = await prisma.experience.findUnique({ where: { id } });
+  const experience = await prisma.experience.findUnique({
+    where: { id },
+    include: { media: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { id: true, url: true, secureUrl: true, alt: true } } },
+  });
   if (!experience) notFound();
   return <ExperienceForm experience={experience} />;
 }

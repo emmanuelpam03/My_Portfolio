@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth/server";
-import { signImageUpload, verifyImageUpload } from "@/lib/media/upload-image";
+import { registerImageUpload, signImageUpload } from "@/lib/media/upload-image";
 import type { ImageUploadReceipt } from "@/lib/media/direct-upload";
 import { formCheckboxSchema } from "@/lib/validation/form-checkbox";
 import { parseTechnologyInput } from "@/lib/portfolio-tech-stack";
@@ -61,30 +61,7 @@ export async function createProjectImageUploadSignature() {
 
 export async function registerProjectImage(input: ImageUploadReceipt) {
   await requireAdmin();
-  const resource = await verifyImageUpload(input, imageFolder);
-  const media = await prisma.media.upsert({
-    where: { publicId: resource.public_id },
-    create: {
-      publicId: resource.public_id,
-      url: resource.url,
-      secureUrl: resource.secure_url,
-      format: resource.format,
-      width: resource.width,
-      height: resource.height,
-      bytes: resource.bytes,
-    },
-    update: {
-      url: resource.url,
-      secureUrl: resource.secure_url,
-      format: resource.format,
-      width: resource.width,
-      height: resource.height,
-      bytes: resource.bytes,
-    },
-    select: { id: true, secureUrl: true, alt: true, caption: true },
-  });
-
-  return { id: media.id, url: media.secureUrl, alt: media.alt, caption: media.caption };
+  return registerImageUpload(input, imageFolder);
 }
 
 export async function saveProject(

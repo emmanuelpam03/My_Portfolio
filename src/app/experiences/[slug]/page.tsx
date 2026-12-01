@@ -18,12 +18,12 @@ function getExperienceImages(experience: NonNullable<Awaited<ReturnType<typeof g
       ? [{ url: experience.coverUrl, alt: experience.coverAlt ?? "", caption: null }]
       : []),
     ...experience.media.map((item) => ({
-      url: item.url,
+      url: item.secureUrl,
       alt: item.alt ?? "",
       caption: item.caption,
     })),
   ].filter((image, index, collection) =>
-    collection.findIndex((candidate) => candidate.url === image.url) === index
+      collection.findIndex((candidate) => candidate.url.replace(/^http:/, "https:") === image.url.replace(/^http:/, "https:")) === index
   );
 }
 

@@ -3,7 +3,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { cloudinary } from "@/lib/cloudinary";
-import { maxUploadImageBytes } from "@/lib/media/direct-upload";
+import { prisma } from "@/lib/db/prisma";
+import { maxUploadImageBytes, type ImageUploadReceipt } from "@/lib/media/direct-upload";
 
 const uploadSignatureInputSchema = z.object({
   publicId: z.string().min(1).max(255),
@@ -64,4 +65,31 @@ export async function verifyImageUpload(input: unknown, folder: string) {
   }
 
   return resource;
+}
+
+export async function registerImageUpload(input: ImageUploadReceipt, folder: string) {
+  const resource = await verifyImageUpload(input, folder);
+  const media = await prisma.media.upsert({
+    where: { publicId: resource.public_id },
+    create: {
+      publicId: resource.public_id,
+      url: resource.url,
+      secureUrl: resource.secure_url,
+      format: resource.format,
+      width: resource.width,
+      height: resource.height,
+      bytes: resource.bytes,
+    },
+    update: {
+      url: resource.url,
+      secureUrl: resource.secure_url,
+      format: resource.format,
+      width: resource.width,
+      height: resource.height,
+      bytes: resource.bytes,
+    },
+    select: { id: true, secureUrl: true, alt: true, caption: true },
+  });
+
+  return { id: media.id, url: media.secureUrl, alt: media.alt, caption: media.caption };
 }

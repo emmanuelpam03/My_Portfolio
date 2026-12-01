@@ -7,6 +7,21 @@ import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth/server";
 import sanitizeHtml from "sanitize-html";
 import { formCheckboxSchema } from "@/lib/validation/form-checkbox";
+import type { ImageUploadReceipt } from "@/lib/media/direct-upload";
+import { registerImageUpload, signImageUpload } from "@/lib/media/upload-image";
+
+const experienceImageFolder = "emmanuel-pam/experiences";
+const photoIdsSchema = z.array(z.string().min(1).max(255)).max(30);
+
+export async function createExperienceImageUploadSignature() {
+  await requireAdmin();
+  return signImageUpload(experienceImageFolder);
+}
+
+export async function registerExperienceImage(receipt: ImageUploadReceipt) {
+  await requireAdmin();
+  return registerImageUpload(receipt, experienceImageFolder);
+}
 
 const experienceSchema = z.object({
   id: z.string().optional(),
@@ -20,10 +35,10 @@ const experienceSchema = z.object({
   published: formCheckboxSchema,
 });
 
-export async function saveExperience(formData: FormData) {
+export async function saveExperience(_previousError: string, formData: FormData) {
   await requireAdmin();
   const parsed = experienceSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Invalid experience");
+  if (!parsed.success) return parsed.error.issues[0]?.message ?? "Check the experience details.";
   const { id, published, eventDate, ...data } = parsed.data;
   const values = {
     ...data,
@@ -38,12 +53,48 @@ export async function saveExperience(formData: FormData) {
     published,
     publishedAt: published ? new Date() : null,
   };
-  await (id
-    ? prisma.experience.update({ where: { id }, data: values })
-    : prisma.experience.create({ data: values }));
+  try {
+    const managesPhotos = formData.has("managePhotos");
+    const selected = photoIdsSchema.safeParse(formData.getAll("mediaId"));
+    if (managesPhotos && !selected.success) return "Select up to 30 valid photos.";
+    const ids = managesPhotos && selected.success ? [...new Set(selected.data)] : [];
+    const links = ids.map((id) => ({ id }));
+    const requestedCover = formData.get("coverMediaId");
+    const coverId = requestedCover || ids[0];
+    const media = ids.length
+      ? await prisma.media.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, secureUrl: true, alt: true },
+        })
+      : [];
+    const cover = media.find((item) => item.id === coverId);
+    if (managesPhotos && (media.length !== ids.length || (coverId && !cover))) {
+      return "A selected photo is no longer available. Refresh and choose it again.";
+    }
+    const coverAlt = z.string().trim().max(300).safeParse(formData.get("coverAlt") ?? "");
+    if (managesPhotos && !coverAlt.success) return "Use up to 300 characters for cover photo alternative text.";
+    const keepLegacyCover = id && !requestedCover && formData.has("keepLegacyCover");
+    const imageFields = managesPhotos && !keepLegacyCover
+      ? { coverUrl: cover?.secureUrl ?? null, coverAlt: cover ? (coverAlt.data || cover.alt) : null }
+      : {};
+    if (id) {
+      await prisma.experience.update({
+        where: { id },
+        data: { ...values, ...imageFields, ...(managesPhotos ? { media: { set: links } } : {}) },
+      });
+    } else {
+      await prisma.experience.create({
+        data: { ...values, ...imageFields, ...(managesPhotos ? { media: { connect: links } } : {}) },
+      });
+    }
+  } catch (error) {
+    console.error("Saving experience failed.", error);
+    return "Couldn’t save the experience. Check that its slug is unique and try again.";
+  }
   updateTag("published-experiences");
   revalidatePath("/");
   revalidatePath("/experiences");
+  revalidatePath(`/experiences/${values.slug}`);
   redirect("/admin/experiences");
 }
 
