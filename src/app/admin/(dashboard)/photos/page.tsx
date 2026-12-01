@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { deletePhoto } from "@/lib/actions/photo-actions";
 import { PhotoUploadForm } from "./photo-upload-form";
+import { PhotoEditDialog } from "./photo-edit-dialog";
 
 async function PhotoList() {
   const photos = await prisma.photo.findMany({ orderBy: { position: "asc" } });
@@ -18,12 +19,15 @@ async function PhotoList() {
           <article key={photo.id} className="overflow-hidden rounded-[12px] border border-border bg-surface">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.url} alt={photo.alt} className="aspect-[4/3] w-full object-cover" />
-            <div className="flex items-start justify-between gap-4 p-4">
-              <div>
+            <div className="flex flex-wrap items-start justify-between gap-4 p-4">
+              <div className="min-w-0 break-words">
                 <p className="font-medium text-primary">{photo.title}</p>
                 {photo.caption && <p className="mt-1 text-sm text-secondary">{photo.caption}</p>}
               </div>
-              <ConfirmDelete label="Delete" action={async () => { "use server"; await deletePhoto(photo.id); }} />
+              <div className="flex shrink-0 gap-4">
+                <PhotoEditDialog id={photo.id} title={photo.title} alt={photo.alt} caption={photo.caption} />
+                <ConfirmDelete label="Delete" action={async () => { "use server"; await deletePhoto(photo.id); }} />
+              </div>
             </div>
           </article>
         ))}

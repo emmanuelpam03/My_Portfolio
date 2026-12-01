@@ -10,6 +10,14 @@ import { readPhotoDetails } from "@/lib/media/photo-details";
 
 const photoFolder = "emmanuel-pam/photography";
 
+function refreshPhotoPages() {
+  updateTag("published-photos");
+  updateTag("about-page");
+  revalidatePath("/photos");
+  revalidatePath("/about");
+  revalidatePath("/admin/photos");
+}
+
 export async function createPhotoUploadSignature() {
   await requireAdmin();
   try {
@@ -71,11 +79,23 @@ export async function saveUploadedPhoto(receipt: ImageUploadReceipt, formData: F
     });
     return { error: "The photo uploaded and was verified, but the site could not save it to the gallery. Try again to save it." };
   }
-  updateTag("published-photos");
-  updateTag("about-page");
-  revalidatePath("/photos");
-  revalidatePath("/about");
-  revalidatePath("/admin/photos");
+  refreshPhotoPages();
+  return { success: true };
+}
+
+export async function updatePhoto(id: string, formData: FormData) {
+  await requireAdmin();
+  const details = readPhotoDetails(formData);
+  if (!details.success) return { error: details.error.issues[0].message };
+
+  const { title, alt, caption } = details.data;
+  const result = await prisma.photo.updateMany({
+    where: { id },
+    data: { title, alt, caption: caption || null },
+  });
+  if (result.count === 0) return { error: "This photo is no longer in the gallery." };
+
+  refreshPhotoPages();
   return { success: true };
 }
 
@@ -105,9 +125,5 @@ export async function deletePhoto(id: string) {
     await cloudinary.uploader.destroy(photo.media.publicId);
   }
   await prisma.photo.delete({ where: { id } });
-  updateTag("published-photos");
-  updateTag("about-page");
-  revalidatePath("/photos");
-  revalidatePath("/about");
-  revalidatePath("/admin/photos");
+  refreshPhotoPages();
 }
