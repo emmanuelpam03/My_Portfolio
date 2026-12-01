@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/prisma";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { deleteExperience } from "@/lib/actions/experience-actions";
 
 async function ExperienceList() {
+  await connection();
   const experiences = await prisma.experience.findMany({ orderBy: { updatedAt: "desc" } });
 
   return (

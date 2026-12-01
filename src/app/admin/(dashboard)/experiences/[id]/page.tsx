@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
 import { ExperienceForm } from "../experience-form";
 
 async function ExperienceEditor({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   const experience = await prisma.experience.findUnique({
     where: { id },

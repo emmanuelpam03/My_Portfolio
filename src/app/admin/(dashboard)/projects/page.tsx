@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/prisma";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { deleteProject } from "@/lib/actions/project-actions";
 
 async function ProjectList() {
+  await connection();
   const projects = await prisma.project.findMany({
     orderBy: [{ featured: "desc" }, { updatedAt: "desc" }],
   });

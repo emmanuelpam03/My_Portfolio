@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getProfile, getPublishedExperiences, getPublishedProjects } from "@/lib/queries/public";
 import { projects as initialProjects } from "@/data/projects";
 import { AboutContent } from "@/components/layout/about-content";
@@ -26,7 +28,11 @@ export default async function Home() {
     : process.env.DATABASE_URL ? [] : initialProjects.map((project) => ({ ...project, technologies: [] }));
   const name = profile?.name ?? "Emmanuel Pam";
   const portrait = profile?.homePortrait;
-  const byline = [profile?.role || "Full-stack developer", profile?.location].filter(Boolean).join(" · ");
+  const byline = [
+    profile?.role || "Full-stack developer",
+    profile?.secondaryRole || "Computer Science student",
+    profile?.location,
+  ].filter(Boolean).join(" · ");
 
   return (
     <PageEntrance>
@@ -46,6 +52,14 @@ export default async function Home() {
           <p data-enter className="editorial-lead">
             {profile?.introduction || "I'm a Computer Science student. I build full-stack web applications and explore practical uses of AI."}
           </p>
+          <div data-enter className="editorial-home-actions">
+            <Link href="#projects" className="editorial-button is-primary">
+              Selected work <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href="/about#contact" className="editorial-link">
+              Contact <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
           {profile?.availabilityEnabled && (
             <p data-enter className="editorial-availability">{profile.availability || "Open to internship opportunities"}</p>
           )}

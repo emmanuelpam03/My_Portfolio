@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { ProjectForm, type ProjectFormProject } from "../project-form";
 
 async function ProjectEditor({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   const [project, mediaLibrary] = await Promise.all([
     prisma.project.findUnique({

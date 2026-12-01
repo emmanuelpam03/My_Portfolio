@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { ProfileForm } from "./profile-form";
 import { PortraitForm } from "./portrait-form";
 
 async function ProfileEditor() {
+  await connection();
   const [profile, mediaLibrary] = await Promise.all([
     prisma.profile.findUnique({ where: { id: "profile" } }),
     prisma.media.findMany({

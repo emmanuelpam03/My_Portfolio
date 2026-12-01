@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf7f1;
-  --surface: #fff;
-  --surface-secondary: #f0ebe3;
-  --surface-hover: #e8e2d9;
-  --primary-text: #142b31;
-  --secondary-text: #52666b;
-  --muted-text: #5c7075;
-  --border: #ded9d1;
-  --strong-border: #829397;
-  --accent: #c4513a;
-  --accent-hover: #a83d29;
-  --accent-soft: #f2d7cf;
-  --accent-foreground: #fff;
-  --accent-quiet: #52666b;
-  --accent-muted: #a83d29;
+  --background: #f4e4c1;
+  --surface: #fff6e5;
+  --surface-secondary: #eadcc0;
+  --surface-hover: #dfcfad;
+  --primary-text: #06232b;
+  --secondary-text: #31505a;
+  --muted-text: #60767a;
+  --border: #d3c09a;
+  --strong-border: #31505a;
+  --accent: #ff7a59;
+  --accent-hover: #f1684a;
+  --accent-soft: #f7c7b9;
+  --accent-foreground: #06232b;
+  --accent-quiet: #0e3a45;
+  --accent-muted: #60767a;
   --success: #3e7358;
   --warning: #986022;
   --error: #a83d29;
@@ -27,21 +27,21 @@
 }
 
 .dark {
-  --background: #171b1b;
-  --surface: #232928;
-  --surface-secondary: #1e2423;
-  --surface-hover: #303936;
-  --primary-text: #f1eee7;
-  --secondary-text: #bdc4be;
-  --muted-text: #a3aea7;
-  --border: #36403c;
-  --strong-border: #626f69;
-  --accent: #f0a58e;
-  --accent-hover: #ffc4b0;
-  --accent-soft: #40302b;
-  --accent-foreground: #171b1b;
-  --accent-quiet: #bdc4be;
-  --accent-muted: #f0a58e;
+  --background: #06232b;
+  --surface: #0a3039;
+  --surface-secondary: #0e3a45;
+  --surface-hover: #154650;
+  --primary-text: #f4e4c1;
+  --secondary-text: #d1d8d2;
+  --muted-text: #b5c4c5;
+  --border: #31505a;
+  --strong-border: #496871;
+  --accent: #ff7a59;
+  --accent-hover: #ff8b6d;
+  --accent-soft: #4a332d;
+  --accent-foreground: #06232b;
+  --accent-quiet: #0e3a45;
+  --accent-muted: #b5c4c5;
   --success: #a5c3ae;
   --warning: #eac398;
   --error: #f3a293;
@@ -1340,7 +1340,7 @@ button:disabled,
 }
 
 .lagoon-photo-viewer {
-  background: rgb(19 23 23 / 96%);
+  background: rgb(6 35 43 / 96%);
 }
 
 @media (max-width: 760px) {
@@ -1571,7 +1571,7 @@ button:disabled,
   place-items: center;
   border: 1px solid rgb(244 228 193 / 36%);
   border-radius: 50%;
-  background: rgb(35 41 40 / 90%);
+  background: rgb(14 58 69 / 90%);
   color: #f4e4c1;
   cursor: pointer;
   transition:
@@ -1581,7 +1581,7 @@ button:disabled,
 
 .lagoon-viewer-control:hover {
   transform: scale(1.06);
-  background: #303936;
+  background: #0e3a45;
 }
 
 .lagoon-viewer-close {

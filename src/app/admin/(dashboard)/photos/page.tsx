@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { deletePhoto } from "@/lib/actions/photo-actions";
@@ -6,6 +7,7 @@ import { PhotoUploadForm } from "./photo-upload-form";
 import { PhotoEditDialog } from "./photo-edit-dialog";
 
 async function PhotoList() {
+  await connection();
   const photos = await prisma.photo.findMany({ orderBy: { position: "asc" } });
 
   return (

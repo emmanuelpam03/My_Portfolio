@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { ProjectForm } from "../project-form";
 
 async function NewProjectEditor() {
+  await connection();
   const mediaLibrary = await prisma.media.findMany({
     orderBy: { createdAt: "desc" },
     select: { id: true, secureUrl: true, alt: true, caption: true },
