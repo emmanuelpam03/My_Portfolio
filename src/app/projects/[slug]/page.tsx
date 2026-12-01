@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageEntrance } from "@/components/motion/page-entrance";
-import { Reveal } from "@/components/motion/reveal";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getPublishedProject } from "@/lib/queries/public";
@@ -118,79 +117,53 @@ async function ProjectDetailContent({
   const project = await getProjectPageData(slug);
   if (!project) notFound();
 
+  const sections = [
+    ["Overview", project.overview || project.description],
+    ["Features", project.features],
+    ["Technical implementation", project.implementation],
+    ["Challenges and solutions", project.challenges],
+    ["Lessons learned", project.lessons],
+  ];
+
   return (
     <PageEntrance>
-    <article className="container-site pt-10 pb-24 md:pt-16">
-      <Link href="/projects" className="inline-flex items-center gap-2 text-sm text-secondary hover:text-primary">
-        <ArrowLeft size={15} /> All projects
-      </Link>
-      <header className="project-detail-header">
-        <div data-enter>
-          <p className="eyebrow">{project.categories.join(" · ") || "Project"}</p>
-          <h1 className="project-detail-title">{project.title}</h1>
-        </div>
-        <div data-enter className="project-detail-intro">
-          <p>{project.summary}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-          {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer" className="text-link border-b border-border">
-            GitHub <ExternalLink size={14} />
-          </a>}
-          {project.liveUrl && (
-            <a href={project.liveUrl} target="_blank" rel="noreferrer" className="text-link border-b border-border">
-              View live <ExternalLink size={14} />
-            </a>
-          )}
-          </div>
-        </div>
-      </header>
-
-      <Reveal>
-        <ProjectImageGallery images={project.images} />
-      </Reveal>
-
-      <Reveal className="project-detail-content">
-        <aside className="project-detail-facts">
-          <div>
-            <p className="project-detail-label">Status</p>
-            <p>{project.status}</p>
-          </div>
-          {project.technologies.length > 0 && <div>
-            <p className="project-detail-label">Built with</p>
-            <p>{project.technologies.join(" · ")}</p>
-          </div>}
-        </aside>
-        <div className="project-detail-story">
-          <section>
-            <p className="project-detail-label">Overview</p>
-            <h2>{project.overview ?? project.description}</h2>
-          </section>
-          {[
-            ["Features", project.features],
-            ["Implementation", project.implementation],
-            ["Challenges", project.challenges],
-            ["What I learned", project.lessons],
-          ].map(([label, content]) => content && (
-            <section key={label}>
-              <p className="project-detail-label">{label}</p>
-              <p className="project-detail-copy">{content}</p>
-            </section>
-          ))}
+      <article className="editorial-layout editorial-detail">
+        <Link href="/projects" className="editorial-back"><ArrowLeft size={16} aria-hidden="true" /> All projects</Link>
+        <header className="editorial-page-header editorial-case-header">
+          <p className="editorial-meta" data-enter>{[...project.categories, project.status].filter(Boolean).join(" · ") || "Project"}</p>
+          <h1 data-enter>{project.title}</h1>
+          <p data-enter>{project.summary}</p>
           {project.technologies.length > 0 && (
-            <section className="project-detail-stack">
-              <p className="project-detail-label">Technologies</p>
-              <div>{project.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div>
-            </section>
+            <ul className="editorial-tags" aria-label="Technologies" data-enter>
+              {project.technologies.map((technology) => <li key={technology}>{technology}</li>)}
+            </ul>
           )}
-        </div>
-      </Reveal>
-    </article>
+          {(project.githubUrl || project.liveUrl) && (
+            <div className="editorial-actions" data-enter>
+              {project.githubUrl && <a className="editorial-button" href={project.githubUrl} target="_blank" rel="noreferrer">GitHub <ExternalLink size={14} aria-hidden="true" /></a>}
+              {project.liveUrl && <a className="editorial-button" href={project.liveUrl} target="_blank" rel="noreferrer">View live <ExternalLink size={14} aria-hidden="true" /></a>}
+            </div>
+          )}
+        </header>
+
+        <ProjectImageGallery images={project.images}>
+          <div className="editorial-case-story editorial-prose">
+            {sections.map(([label, content]) => content && (
+              <section key={label}>
+                <h2>{label}</h2>
+                <p className="editorial-preserve-lines">{content}</p>
+              </section>
+            ))}
+          </div>
+        </ProjectImageGallery>
+      </article>
     </PageEntrance>
   );
 }
 
 function ProjectDetailFallback() {
   return (
-    <article className="container-site pt-10 pb-24 md:pt-16" role="status" aria-busy="true">
+    <article className="editorial-layout editorial-detail" role="status" aria-busy="true">
       <p className="text-sm text-secondary">Loading project...</p>
     </article>
   );

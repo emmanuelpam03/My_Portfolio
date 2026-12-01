@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import gsap from "gsap";
+import { useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/", label: "Home" },
@@ -19,107 +17,58 @@ const links = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const mobileNav = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKeyDown);
-    };
+    mobileNav.current?.querySelector("a")?.focus();
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const frame = window.requestAnimationFrame(() => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap.fromTo(
-        "#lagoon-mobile-navigation [data-mobile-link]",
-        { y: 14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.38, stagger: 0.05, ease: "power3.out" },
-      );
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [open]);
+  function navigationLinks() {
+    return links.map(({ href, label }) => (
+      <Link
+        key={href}
+        href={href}
+        aria-current={(pathname === href || (href !== "/" && pathname.startsWith(href + "/"))) ? "page" : undefined}
+        onClick={() => setOpen(false)}
+      >
+        {label}
+      </Link>
+    ));
+  }
 
   return (
-    <header className="lagoon-header">
-      <div className="lagoon-header-inner">
-        <Link href="/" className="lagoon-brand" onClick={() => setOpen(false)}>
-          Emmanuel<span>.</span>
-        </Link>
-
-        <nav className="lagoon-nav" aria-label="Primary navigation">
-          {links.map((link) => {
-            const active =
-              link.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                aria-current={active ? "page" : undefined}
-                className={cn("lagoon-nav-link", active && "is-active")}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="lagoon-header-actions">
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("open-command-menu"))}
-            className="lagoon-control lagoon-search"
-            aria-label="Open search"
-          >
-            <Search size={15} />
-            <span>Search</span><kbd>⌘K</kbd>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("open-command-menu"))}
-            className="lagoon-control lagoon-search-icon"
-            aria-label="Open search"
-          >
-            <Search size={16} />
+    <header className="editorial-header">
+      <div className="editorial-layout editorial-header-inner">
+        <Link href="/" className="editorial-brand" onClick={() => setOpen(false)}>Emmanuel Pam</Link>
+        <nav className="editorial-nav" aria-label="Primary navigation">{navigationLinks()}</nav>
+        <div className="editorial-header-actions">
+          <button type="button" className="editorial-icon-button" aria-label="Open search" title="Search"
+            onClick={() => {
+              setOpen(false);
+              window.dispatchEvent(new CustomEvent("open-command-menu"));
+            }}>
+            <Search size={17} aria-hidden="true" />
           </button>
           <ThemeToggle />
-          <button
-            type="button"
-            className="lagoon-control lagoon-menu-toggle"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls="lagoon-mobile-navigation"
-            aria-label={open ? "Close menu" : "Open menu"}
-          >
-            {open ? <X size={18} /> : <Menu size={18} />}
+          <button ref={menuButton} type="button" className="editorial-icon-button editorial-menu-button"
+            aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-navigation"
+            onClick={() => setOpen((value) => !value)}>
+            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
       </div>
-
-      <div id="lagoon-mobile-navigation" className="lagoon-mobile-navigation" hidden={!open}>
-        <nav aria-label="Mobile navigation">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              data-mobile-link
-              onClick={() => setOpen(false)}
-              aria-current={(link.href === "/" ? pathname === "/" : pathname.startsWith(link.href)) ? "page" : undefined}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+      <nav ref={mobileNav} id="mobile-navigation" aria-label="Mobile navigation" className="editorial-mobile-nav" hidden={!open}>
+        {navigationLinks()}
+      </nav>
     </header>
   );
 }

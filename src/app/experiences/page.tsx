@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { getPublishedExperiences } from "@/lib/queries/public";
 import { PageEntrance } from "@/components/motion/page-entrance";
@@ -15,49 +14,41 @@ export default async function ExperiencesPage() {
   const experiences = await getPublishedExperiences();
   return (
     <PageEntrance>
-      <div className="lagoon-page lagoon-experiences-page">
-        <header className="lagoon-experiences-heading lagoon-section-wrap">
-          <h1 data-enter>The <span>road</span> so far.</h1>
+      <div className="editorial-layout editorial-index">
+        <header className="editorial-page-header">
+          <h1 data-enter>Experiences</h1>
+          <p data-enter>Events, opportunities, and moments that have helped me grow.</p>
         </header>
         {experiences.length === 0 ? (
-          <div className="lagoon-section-wrap lagoon-empty">Check back soon for stories from the events and workshops I&apos;ve attended.</div>
+          <p className="editorial-empty">Check back soon for stories from the events and workshops I&apos;ve attended.</p>
         ) : (
-          <div id="lagoon-experience-list" className="lagoon-experience-list lagoon-section-wrap">
-              {experiences.map((experience) => {
-                const eventImage = experience.coverUrl ?? experience.media[0]?.secureUrl;
-                return (
+          <div className="editorial-experiences">
+            {experiences.map((experience) => {
+              const image = experience.coverUrl ?? experience.media[0]?.secureUrl;
+              const href = `/experiences/${experience.slug}`;
+              return (
                 <Reveal key={experience.id}>
-                  <article className="lagoon-event-card">
-                    {eventImage && (
-                      <Link
-                        href={`/experiences/${experience.slug}`}
-                        className="lagoon-event-image"
-                        aria-label={`Read ${experience.title}`}
-                      >
-                        <Image
-                          src={eventImage}
-                          alt={experience.coverAlt ?? experience.media[0]?.alt ?? `${experience.title} event photograph`}
-                          fill
-                          sizes="(max-width: 760px) 100vw, 36vw"
-                        />
+                  <article className={image ? "editorial-event has-image" : "editorial-event"}>
+                    {image && (
+                      <Link href={href} className="editorial-media editorial-event-media" aria-label={`Read ${experience.title}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={image} alt={experience.coverAlt ?? experience.media[0]?.alt ?? ""} loading="lazy" decoding="async" />
                       </Link>
                     )}
-                    <div className="lagoon-event-content">
-                      <p className="lagoon-timeline-date">
-                        {experience.eventDate?.toLocaleDateString("en-US", { month: "long", year: "numeric" }) ?? "Experience"}
+                    <div>
+                      <p className="editorial-meta">
+                        {experience.eventDate && <><time dateTime={experience.eventDate.toISOString()}>{experience.eventDate.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}</time>{" · "}</>}
+                        {experience.category ?? "Experience"}
                       </p>
-                      <p className="lagoon-event-category">{experience.category ?? "Experience"}</p>
-                      <h2>{experience.title}</h2>
-                      {experience.location && <p className="lagoon-event-location">{experience.location}</p>}
-                      <p className="lagoon-event-summary">{experience.summary}</p>
-                      <Link href={`/experiences/${experience.slug}`} className="lagoon-event-link">
-                        Read the experience <ArrowUpRight size={16} aria-hidden="true" />
-                      </Link>
+                      <h2><Link href={href}>{experience.title}</Link></h2>
+                      {experience.location && <p className="editorial-event-location">{experience.location}</p>}
+                      <p>{experience.summary}</p>
+                      <Link href={href} className="editorial-link">Read the experience <ArrowUpRight size={16} aria-hidden="true" /></Link>
                     </div>
                   </article>
                 </Reveal>
-                );
-              })}
+              );
+            })}
           </div>
         )}
       </div>

@@ -12,6 +12,7 @@ type Photo = {
   alt: string;
   caption: string | null;
   url: string;
+  media?: { width: number | null; height: number | null } | null;
 };
 
 export function PhotoLightbox({ initialPhotos, initialHasMore }: {
@@ -120,7 +121,7 @@ export function PhotoLightbox({ initialPhotos, initialHasMore }: {
     const tween = gsap.fromTo(
       image,
       { ...from, opacity: 0.65, transformOrigin: "top left" },
-      { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1, duration: 0.48, ease: "power3.out", clearProps: "transform" },
+      { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1, duration: 0.35, ease: "power3.out", clearProps: "transform" },
     );
     previousActiveRef.current = active;
     return () => { tween.kill(); };
@@ -128,7 +129,7 @@ export function PhotoLightbox({ initialPhotos, initialHasMore }: {
 
   if (photos.length === 0) {
     return (
-      <div className="lagoon-empty lagoon-photo-empty">
+      <div className="editorial-empty">
         <p>A collection is forming.</p>
         <span>Check back soon to see what I&apos;ve been capturing.</span>
       </div>
@@ -137,11 +138,11 @@ export function PhotoLightbox({ initialPhotos, initialHasMore }: {
 
   return (
     <>
-      <div ref={galleryRef} className="lagoon-polaroid-gallery">
+      <div ref={galleryRef} className="editorial-masonry">
         {photos.map((photo, index) => (
           <Reveal
             key={photo.id}
-            className="lagoon-polaroid-wrap"
+            className="editorial-photo"
             delay={Math.min(index * 0.045, 0.2)}
           >
             <button
@@ -150,22 +151,24 @@ export function PhotoLightbox({ initialPhotos, initialHasMore }: {
                 openerRef.current = event.currentTarget;
                 setActive(index);
               }}
-              className="lagoon-polaroid"
+              className="editorial-photo-button"
               aria-label={`Open ${photo.title}`}
             >
-              <span className="lagoon-polaroid-image">
+              <span className="editorial-photo-image">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.url} alt={photo.alt} loading="lazy" decoding="async" />
+                <img src={photo.url} alt={photo.alt}
+                  width={photo.media?.width ?? undefined} height={photo.media?.height ?? undefined}
+                  loading={index < 3 ? "eager" : "lazy"} decoding="async" />
               </span>
-              <span className="lagoon-polaroid-caption">{photo.caption || photo.title}</span>
+              <span className="editorial-photo-caption">{photo.caption || photo.title}</span>
             </button>
           </Reveal>
         ))}
       </div>
 
       {hasMore && (
-        <div className="lagoon-photo-more">
-          <button type="button" className="lagoon-button lagoon-button-outline" onClick={showMore} disabled={loading}>
+        <div className="editorial-photo-more">
+          <button type="button" className="editorial-button" onClick={showMore} disabled={loading}>
             {loading ? "Loading photos…" : "Show more photos"}
             <ArrowDown size={17} aria-hidden="true" />
           </button>
@@ -186,7 +189,7 @@ export function PhotoLightbox({ initialPhotos, initialHasMore }: {
           <button type="button" onClick={() => setActive((active + 1) % photos.length)} className="lagoon-viewer-control lagoon-viewer-next" aria-label="Next photo">
             <ChevronRight size={22} />
           </button>
-          <p className="lagoon-viewer-caption">
+          <p className={photos[active].caption ? "lagoon-viewer-caption is-handwritten" : "lagoon-viewer-caption"}>
             {photos[active].caption || photos[active].title}
           </p>
         </div>

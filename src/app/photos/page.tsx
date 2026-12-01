@@ -17,14 +17,12 @@ async function PublishedPhotoGallery() {
 export default function PhotographyPage() {
   return (
     <PageEntrance>
-      <div className="lagoon-page lagoon-photos-page lagoon-section-wrap">
-        <header className="lagoon-photos-heading">
-          <div>
-            <h1 data-enter>Look <span>twice.</span></h1>
-          </div>
-          <p data-enter>Big scenes, tiny details, and the occasional happy accident.</p>
+      <div className="editorial-layout editorial-index editorial-photography">
+        <header className="editorial-page-header">
+          <h1 data-enter>Life, <em>offline.</em></h1>
+          <p data-enter>Places, people, and little moments worth remembering.</p>
         </header>
-        <Suspense fallback={<div className="lagoon-empty" role="status">Loading the photo journal…</div>}>
+        <Suspense fallback={<div className="editorial-empty" role="status">Loading the photo journal…</div>}>
           <PublishedPhotoGallery />
         </Suspense>
       </div>

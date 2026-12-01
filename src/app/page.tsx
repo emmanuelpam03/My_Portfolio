@@ -6,122 +6,90 @@ import { projects as initialProjects } from "@/data/projects";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { Reveal } from "@/components/motion/reveal";
 import { ProjectGrid } from "@/components/projects/project-grid";
-import type { Project } from "@/data/projects";
 
 export default async function Home() {
-  const [profile, dbProjects, [journalPhoto]] = await Promise.all([
-    getProfile(),
-    getPublishedProjects(),
-    getPublishedPhotos(0, 1),
+  const [profile, published, [journalPhoto]] = await Promise.all([
+    getProfile(), getPublishedProjects(), getPublishedPhotos(0, 1),
   ]);
-  const projects: Project[] = dbProjects.length > 0
-    ? dbProjects.slice(0, 3).map((project) => ({
+  const featured = published.filter((project) => project.featured);
+  const projects = published.length
+    ? (featured.length ? featured : published).slice(0, 3).map((project) => ({
         slug: project.slug,
         name: project.title,
         summary: project.summary,
-        description: project.description ?? project.summary,
         categories: project.categories.map((category) => category.name),
         technologies: project.technologies.map((item) => item.technology.name),
-        status: project.status === "In progress" ? "In progress" as const : "Completed" as const,
-        github: project.githubUrl ?? "",
-        live: project.liveUrl ?? undefined,
-        coverUrl: project.coverUrl ?? project.coverMedia?.secureUrl ?? null,
+        status: project.status,
+        github: project.githubUrl,
+        live: project.liveUrl,
+        coverUrl: project.coverUrl ?? project.coverMedia?.secureUrl,
         coverAlt: project.coverAlt,
       }))
-    : !process.env.DATABASE_URL
-      ? initialProjects.slice(0, 3)
-      : [];
-  const name = profile?.name ?? "Emmanuel";
+    : process.env.DATABASE_URL ? [] : initialProjects.slice(0, 3);
+  const name = profile?.name ?? "Emmanuel Pam";
+  const firstName = name.split(/\s+/)[0];
   const portrait = profile?.homePortrait;
-  const role = [profile?.role, profile?.secondaryRole].filter(Boolean).join(" · ") ||
-    "Full-stack developer · Computer Science student";
-  const introduction = profile?.introduction ??
-    "I enjoy shaping a rough idea into a polished digital product, from the first question to the final details.";
+  const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("");
 
   return (
     <PageEntrance>
-      <div className="lagoon-page lagoon-home">
-        <section className="lagoon-home-hero" aria-labelledby="home-title">
-          <div className="lagoon-hero-copy">
-            <p data-enter className="lagoon-hero-eyebrow">{role}</p>
-            <h1 data-enter id="home-title">
-              Hi, I&apos;m {name}. <span>I build useful software.</span>
-            </h1>
-            <p data-enter className="lagoon-hero-intro">{introduction}</p>
-            <div data-enter className="lagoon-hero-actions">
-              <Link href="/projects" className="lagoon-button lagoon-button-coral">
-                Explore my projects <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <Link href="/about#contact" className="lagoon-button lagoon-button-outline">
-                Get in touch
-              </Link>
+      <div className="editorial-layout">
+        <section className="editorial-home-hero" aria-labelledby="home-title">
+          <div className="editorial-hero-copy">
+            <p data-enter className="editorial-meta">Hey, I&apos;m {firstName}</p>
+            <h1 data-enter id="home-title">Building things<br className="editorial-hero-break" /> for the <em>web.</em></h1>
+            <p data-enter className="editorial-lead">
+              {profile?.introduction || "I'm Emmanuel Pam, a Computer Science student and full-stack developer. I enjoy building web applications, exploring AI, and turning ideas into useful products."}
+            </p>
+            <div data-enter className="editorial-actions">
+              <Link href="/projects" className="editorial-button is-primary">Explore my projects <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link href="/about" className="editorial-button">More about me</Link>
             </div>
+            {profile?.availabilityEnabled && profile.availability && (
+              <p data-enter className="editorial-availability">{profile.availability}</p>
+            )}
           </div>
-          {portrait && (
-            <figure className="lagoon-home-portrait">
-              <Image
-                src={portrait.secureUrl}
-                alt={profile?.homePortraitAlt || portrait.alt || `Portrait of ${name}`}
-                fill
-                priority
-                sizes="(max-width: 760px) 190px, 300px"
-                className="lagoon-portrait-image"
-              />
+          {portrait ? (
+            <figure className="editorial-hero-portrait" data-enter>
+              <Image src={portrait.secureUrl} alt={profile?.homePortraitAlt || portrait.alt || `Portrait of ${name}`} fill preload sizes="(max-width: 760px) 90vw, 405px" />
             </figure>
-          )}
-        </section>
-
-        <section className="lagoon-home-work lagoon-section-wrap" aria-labelledby="home-work-title">
-          <header className="lagoon-section-heading">
-            <p className="lagoon-kicker">01 / Selected work</p>
-            <h2 id="home-work-title">A few things I’ve <span>built.</span></h2>
-            <Link href="/projects" className="lagoon-text-link">
-              Every project <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </header>
-          {projects.length > 0 ? (
-            <ProjectGrid projects={projects} showFilters={false} featured />
           ) : (
-            <p className="lagoon-empty">Published projects will appear here.</p>
+            <div className="editorial-hero-portrait editorial-portrait-type" data-enter>
+              <span className="editorial-portrait-initials" aria-hidden="true">{initials}</span>
+              <div>
+                <p>{name}</p>
+                <p>{profile?.role || "Full-stack developer"}{profile?.location ? ` · ${profile.location}` : ""}</p>
+              </div>
+            </div>
           )}
         </section>
 
-        <section className="lagoon-home-outside" aria-label="Experiences and life offline">
-          <div className="lagoon-section-wrap lagoon-outside-inner">
-            <Reveal>
-              <p className="lagoon-kicker">02 / The road so far</p>
-              <h2>Life beyond the <span>laptop.</span></h2>
-              <p>Conferences, workshops, and curious detours—each one shaping how I think and build.</p>
-              <Link href="/experiences" className="lagoon-button lagoon-button-outline">
-                See where I&apos;ve been <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </Reveal>
-            <Reveal className="lagoon-outside-photo">
-              {journalPhoto ? (
-                <Link href="/photos" aria-label="Open the photography journal">
-                  <Image src={journalPhoto.url} alt={journalPhoto.alt} fill sizes="(max-width: 700px) 90vw, 440px" />
-                  <span>{journalPhoto.caption || journalPhoto.title}</span>
-                </Link>
-              ) : (
-                <Link href="/photos" className="lagoon-outside-note">
-                  Life happens away from the screen.
-                  <span>Open the photo journal <ArrowUpRight size={15} aria-hidden="true" /></span>
-                </Link>
-              )}
-            </Reveal>
-          </div>
+        <section className="editorial-section editorial-selected" aria-labelledby="home-work-title">
+          <header className="editorial-section-header">
+            <div>
+              <h2 id="home-work-title">Selected Projects</h2>
+              <p>Some of the applications I&apos;ve built and what I learned along the way.</p>
+            </div>
+            <Link href="/projects" className="editorial-link">All projects <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </header>
+          <ProjectGrid projects={projects} showFilters={false} featured />
         </section>
 
-        <section className="lagoon-home-contact lagoon-section-wrap">
-          <p className="lagoon-kicker">03 / A little more</p>
-          <h2>Good work starts with a good conversation.</h2>
+        <Reveal className="editorial-section editorial-home-journal">
           <div>
-            <Link href="/about" className="lagoon-button lagoon-button-coral">
-              A bit about me <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            <Link href="/about#contact" className="lagoon-text-link">Get in touch <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            <h2>Life beyond the laptop.</h2>
+            <p>Conferences, workshops, and the things I notice when I step away from the screen.</p>
+            <Link href="/experiences" className="editorial-link">Explore experiences <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div>
-        </section>
+          <Link href="/photos" className="editorial-journal-link">
+            {journalPhoto && (
+              <span className="editorial-media">
+                <Image src={journalPhoto.url} alt={journalPhoto.alt} fill sizes="(max-width: 760px) 100vw, 540px" />
+              </span>
+            )}
+            <span className="editorial-link">Open the photo journal <ArrowUpRight size={16} aria-hidden="true" /></span>
+          </Link>
+        </Reveal>
       </div>
     </PageEntrance>
   );

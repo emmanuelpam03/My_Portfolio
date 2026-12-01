@@ -23,16 +23,17 @@ export function Reveal({
 
     const trigger = gsap.fromTo(
       ref.current,
-      { y: 28, opacity: 0 },
+      { y: 12, opacity: 0 },
       {
         y: 0,
         opacity: 1,
-        duration: 0.75,
+        duration: 0.4,
         delay,
+        clearProps: "opacity,transform",
         ease: "power3.out",
         scrollTrigger: {
           trigger: ref.current,
-          start: "top 86%",
+          start: "top 94%",
           once: true,
         },
       },

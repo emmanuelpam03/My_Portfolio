@@ -16,7 +16,7 @@ export function ThemeToggle() {
     return (
       <button
         type="button"
-        className="lagoon-control"
+        className="editorial-icon-button"
         aria-label="Choose theme"
       >
         <Monitor size={16} />
@@ -30,7 +30,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="lagoon-control"
+      className="editorial-icon-button"
       onClick={() => setTheme(nextTheme)}
       aria-label={`Current theme: ${theme}. Switch to ${nextTheme} theme`}
       title={`Theme: ${theme}`}

@@ -10,10 +10,10 @@ export function PageEntrance({ children }: { children: React.ReactNode }) {
     if (!ref.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
       gsap.from("[data-enter]", {
-        y: 32,
+        y: 10,
         opacity: 0,
-        duration: 0.7,
-        stagger: 0.08,
+        duration: 0.35,
+        stagger: 0.045,
         ease: "power3.out",
       });
     }, ref);

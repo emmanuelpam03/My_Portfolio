@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { CommandMenu } from "@/components/navigation/command-menu";
 import { Suspense } from "react";
 import "./globals.css";
+import "./editorial.css";
 
 const syne = Syne({
   variable: "--font-syne",
@@ -41,13 +42,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${syne.variable} ${dmSans.variable} ${caveat.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full">
+      <body id="top" className="min-h-full">
         <ThemeProvider>
-          <Suspense fallback={<header className="lagoon-header h-[76px]" />}>
+          <Suspense fallback={<header className="editorial-header-placeholder" />}>
             <SiteHeader />
           </Suspense>
           <main className="min-h-[calc(100vh-76px)]">{children}</main>
-          <SiteFooter />
+          <Suspense><SiteFooter /></Suspense>
           <CommandMenu />
         </ThemeProvider>
       </body>

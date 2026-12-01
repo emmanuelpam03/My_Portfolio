@@ -16,10 +16,9 @@ export default async function ProjectsPage() {
         slug: project.slug,
         name: project.title,
         summary: project.summary,
-        description: project.description ?? project.summary,
         categories: project.categories.map((category) => category.name),
         technologies: project.technologies.map((item) => item.technology.name),
-        status: project.status === "In progress" ? "In progress" as const : "Completed" as const,
+        status: project.status,
         github: project.githubUrl ?? "",
         live: project.liveUrl ?? undefined,
         coverUrl: project.coverUrl ?? project.coverMedia?.secureUrl ?? null,
@@ -30,13 +29,12 @@ export default async function ProjectsPage() {
       : [];
   return (
     <PageEntrance>
-      <div className="lagoon-page lagoon-projects-page">
-        <header className="lagoon-projects-heading lagoon-section-wrap">
-          <h1 data-enter>Things I <span>made.</span></h1>
+      <div className="editorial-layout editorial-index">
+        <header className="editorial-page-header">
+          <h1 data-enter>Projects</h1>
+          <p data-enter>A collection of things I&apos;ve built, experiments I&apos;ve worked on, and problems I&apos;ve tried to solve.</p>
         </header>
-        <div className="lagoon-section-wrap lagoon-projects-content">
-          <ProjectGrid projects={projects} />
-        </div>
+        <ProjectGrid projects={projects} />
       </div>
     </PageEntrance>
   );

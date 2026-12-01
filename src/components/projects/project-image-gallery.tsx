@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type MouseEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 
 export type ProjectGalleryImage = {
@@ -11,7 +11,7 @@ export type ProjectGalleryImage = {
   caption: string | null;
 };
 
-export function ProjectImageGallery({ images }: { images: ProjectGalleryImage[] }) {
+export function ProjectImageGallery({ images, children }: { images: ProjectGalleryImage[]; children: ReactNode }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -19,7 +19,6 @@ export function ProjectImageGallery({ images }: { images: ProjectGalleryImage[] 
   function openImage(index: number) {
     setActiveIndex(index);
     dialogRef.current?.showModal();
-    closeButtonRef.current?.focus();
   }
 
   function closeDialog() {
@@ -42,38 +41,45 @@ export function ProjectImageGallery({ images }: { images: ProjectGalleryImage[] 
     }
   }
 
-  if (images.length === 0) return null;
+  const isOpen = activeIndex !== null;
+  useEffect(() => {
+    if (isOpen) closeButtonRef.current?.focus();
+  }, [isOpen]);
+
+  if (images.length === 0) return children;
 
   const activeImage = activeIndex === null ? null : images[activeIndex];
 
+  function renderImage(image: ProjectGalleryImage, index: number) {
+    return (
+      <figure key={image.id} className={index === 0 ? "editorial-case-cover" : undefined}>
+        <button
+          type="button"
+          onClick={() => openImage(index)}
+          className="project-image-gallery-open"
+          aria-label={`View ${image.caption || image.alt || `project image ${index + 1}`} fullscreen`}
+        >
+          <span className="project-image-gallery-frame">
+            <Image src={image.url} alt={image.alt} fill loading={index === 0 ? "eager" : "lazy"}
+              sizes={index === 0 ? "(max-width: 760px) 95vw, 1180px" : "(max-width: 760px) 95vw, 580px"} />
+          </span>
+          <span className="project-image-gallery-expand" aria-hidden="true"><Maximize2 size={17} /></span>
+        </button>
+        {image.caption && <figcaption>{image.caption}</figcaption>}
+      </figure>
+    );
+  }
+
   return (
     <>
-      <section className="project-image-gallery" aria-label="Project images">
-        {images.map((image, index) => (
-          <figure key={image.id} className={index === 0 ? "project-image-gallery-primary" : ""}>
-            <button
-              type="button"
-              onClick={() => openImage(index)}
-              className="project-image-gallery-open"
-              aria-label={`View ${image.caption || image.alt || `project image ${index + 1}`} fullscreen`}
-            >
-              <span className="project-image-gallery-frame">
-                <Image
-                  src={image.url}
-                  alt={image.alt}
-                  fill
-                  loading={index === 0 ? "eager" : "lazy"}
-                  sizes={index === 0 ? "(max-width: 760px) 100vw, 90vw" : "(max-width: 760px) 100vw, 45vw"}
-                />
-              </span>
-              <span className="project-image-gallery-expand" aria-hidden="true">
-                <Maximize2 size={17} />
-              </span>
-            </button>
-            {image.caption && <figcaption>{image.caption}</figcaption>}
-          </figure>
-        ))}
-      </section>
+      {renderImage(images[0], 0)}
+      {children}
+      {images.length > 1 && (
+        <section className="editorial-case-gallery" aria-labelledby="case-gallery-title">
+          <h2 id="case-gallery-title">Screenshot gallery</h2>
+          <div>{images.slice(1).map((image, index) => renderImage(image, index + 1))}</div>
+        </section>
+      )}
 
       <dialog
         ref={dialogRef}

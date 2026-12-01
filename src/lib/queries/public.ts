@@ -91,7 +91,14 @@ function findPublishedPhotos(skip: number, take: number) {
   return prisma.photo.findMany({
     where: { published: true },
     orderBy: [{ position: "asc" }, { createdAt: "desc" }, { id: "asc" }],
-    select: { id: true, title: true, alt: true, caption: true, url: true },
+    select: {
+      id: true,
+      title: true,
+      alt: true,
+      caption: true,
+      url: true,
+      media: { select: { width: true, height: true } },
+    },
     skip,
     take,
   });
@@ -124,6 +131,8 @@ export async function getProfile() {
         degree: true,
         graduationYear: true,
         location: true,
+        availability: true,
+        availabilityEnabled: true,
         about: true,
         currentInterests: true,
         techStack: true,
