@@ -106,7 +106,6 @@ const profileSchema = z.object({
   about: z.string().trim().max(5000).optional(),
   currentInterests: z.string().trim().max(1000).optional(),
   techStack: z.string().trim().max(2000).transform(parseTechnologyInput)
-    .refine((technologies) => technologies.length > 0, "Add at least one technology.")
     .refine((technologies) => technologies.length <= 30, "Use no more than 30 technologies.")
     .refine((technologies) => technologies.every((technology) => technology.length <= 60), "Each technology must be 60 characters or fewer."),
   availability: z.string().trim().max(200).optional(),

@@ -1,8 +1,6 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import type { getProfile, getPublishedProjects } from "@/lib/queries/public";
-import { getPortfolioTechStack } from "@/lib/portfolio-tech-stack";
-import { projects as initialProjects } from "@/data/projects";
+import type { getProfile } from "@/lib/queries/public";
 import { Reveal } from "@/components/motion/reveal";
 
 const skillGroups = [
@@ -12,17 +10,14 @@ const skillGroups = [
   { label: "AI and Tools", match: /./ },
 ];
 
-export function AboutContent({ profile, projects, embedded = false }: {
+export function AboutContent({ profile, embedded = false }: {
   profile: Awaited<ReturnType<typeof getProfile>>;
-  projects: Awaited<ReturnType<typeof getPublishedProjects>>;
   embedded?: boolean;
 }) {
   const Title = embedded ? "h2" : "h1";
   const SectionTitle = embedded ? "h3" : "h2";
   const SkillTitle = embedded ? "h4" : "h3";
-  const skills = profile?.techStack?.length
-    ? profile.techStack
-    : getPortfolioTechStack(projects.flatMap((project) => project.technologies.map((item) => item.technology.name)), initialProjects.flatMap((project) => project.technologies));
+  const skills = profile?.techStack ?? [];
   const groups = skillGroups.map(({ label }, index) => ({
     label,
     skills: skills.filter((skill) => skillGroups.findIndex(({ match }) => match.test(skill)) === index),
@@ -57,17 +52,19 @@ export function AboutContent({ profile, projects, embedded = false }: {
         </div>
       </section>
 
-      <Reveal className="editorial-section editorial-about-skills">
-        <SectionTitle>Technical skills</SectionTitle>
-        <div className="editorial-skills">
-          {groups.map((group) => (
-            <div key={group.label}>
-              <SkillTitle>{group.label}</SkillTitle>
-              <ul>{group.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-            </div>
-          ))}
-        </div>
-      </Reveal>
+      {groups.length > 0 && (
+        <Reveal className="editorial-section editorial-about-skills">
+          <SectionTitle>Technical skills</SectionTitle>
+          <div className="editorial-skills">
+            {groups.map((group) => (
+              <div key={group.label}>
+                <SkillTitle>{group.label}</SkillTitle>
+                <ul>{group.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      )}
 
       {!embedded && (
         <section id="contact" className="editorial-section editorial-about-contact" aria-labelledby="contact-title">

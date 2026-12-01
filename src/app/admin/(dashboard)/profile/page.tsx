@@ -1,7 +1,5 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/prisma";
-import { projects as initialProjects } from "@/data/projects";
-import { getPortfolioTechStack } from "@/lib/portfolio-tech-stack";
 import { ProfileForm } from "./profile-form";
 import { PortraitForm } from "./portrait-form";
 
@@ -35,9 +33,7 @@ async function ProfileEditor() {
           introduction: profile?.introduction ?? "",
           about: profile?.about ?? "",
           currentInterests: profile?.currentInterests ?? "",
-          techStack: profile?.techStack?.length
-            ? profile.techStack
-            : getPortfolioTechStack([], initialProjects.flatMap((project) => project.technologies)),
+          techStack: profile?.techStack ?? [],
           availability: profile?.availability ?? "",
           githubUrl: profile?.githubUrl ?? "",
           linkedinUrl: profile?.linkedinUrl ?? "",

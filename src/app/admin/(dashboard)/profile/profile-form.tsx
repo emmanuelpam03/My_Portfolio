@@ -83,7 +83,7 @@ export function ProfileForm({ initialValues }: { initialValues: ProfileFormValue
             className="mt-2 w-full rounded-lg border border-border bg-surface px-3 py-3 text-sm"
           />
           <span id="profile-tech-stack-help" className="mt-2 block text-xs font-normal text-secondary">
-            Enter one technology per line. Separate items with commas or new lines.
+            Add, edit, or remove skills using commas or new lines. Leave the field blank to hide Technical skills.
           </span>
         </label>
         <div className="grid gap-5 md:grid-cols-3">

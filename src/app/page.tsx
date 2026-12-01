@@ -66,7 +66,7 @@ export default async function Home() {
         </section>
 
         <div id="about" tabIndex={-1} className="editorial-home-section">
-          <AboutContent profile={profile} projects={published} embedded />
+          <AboutContent profile={profile} embedded />
         </div>
       </div>
     </PageEntrance>

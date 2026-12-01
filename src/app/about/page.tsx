@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import { getProfile, getPublishedProjects } from "@/lib/queries/public";
+import { getProfile } from "@/lib/queries/public";
 import { AboutContent } from "@/components/layout/about-content";
 import { PageEntrance } from "@/components/motion/page-entrance";
 
@@ -14,11 +14,11 @@ export default async function AboutPage() {
   cacheLife("hours");
   cacheTag("about-page");
 
-  const [profile, projects] = await Promise.all([getProfile(), getPublishedProjects()]);
+  const profile = await getProfile();
   return (
     <PageEntrance>
       <div className="editorial-layout editorial-index">
-        <AboutContent profile={profile} projects={projects} />
+        <AboutContent profile={profile} />
       </div>
     </PageEntrance>
   );
