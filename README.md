@@ -52,17 +52,13 @@ For Neon, use the pooled connection string as `DATABASE_URL` and the direct, non
 ```bash
 npm run prisma:generate
 npm run prisma:migrate
-npm run prisma:seed
 ```
 
 For production:
 
 ```bash
 npx prisma migrate deploy
-npm run prisma:seed
 ```
-
-The seed creates Emmanuel's profile defaults and the three supplied projects. It does not invent employment, events, certifications, or achievements.
 
 ## Create the first administrator
 
