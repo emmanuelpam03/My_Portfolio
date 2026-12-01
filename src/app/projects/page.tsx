@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ProjectGrid } from "@/components/projects/project-grid";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { getPublishedProjects } from "@/lib/queries/public";
-import { getProjectTechnologies, projects as initialProjects } from "@/data/projects";
+import { projects as initialProjects } from "@/data/projects";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -17,7 +17,7 @@ export default async function ProjectsPage() {
         name: project.title,
         summary: project.summary,
         categories: project.categories.map((category) => category.name),
-        technologies: getProjectTechnologies(project),
+        technologies: project.technologies.map(({ technology }) => technology.name).sort(),
         status: project.status,
         github: project.githubUrl ?? "",
         live: project.liveUrl ?? undefined,
@@ -25,7 +25,7 @@ export default async function ProjectsPage() {
         coverAlt: project.coverAlt,
       }))
     : !process.env.DATABASE_URL
-      ? initialProjects
+      ? initialProjects.map((project) => ({ ...project, technologies: [] }))
       : [];
   return (
     <PageEntrance>

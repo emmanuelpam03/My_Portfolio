@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/auth/server";
 import { signImageUpload, verifyImageUpload } from "@/lib/media/upload-image";
 import type { ImageUploadReceipt } from "@/lib/media/direct-upload";
 import { formCheckboxSchema } from "@/lib/validation/form-checkbox";
+import { parseTechnologyInput } from "@/lib/portfolio-tech-stack";
 
 const projectSchema = z.object({
   id: z.string().optional().transform((value) => value || undefined),
@@ -15,6 +16,10 @@ const projectSchema = z.object({
   slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   summary: z.string().trim().min(10).max(300),
   description: z.string().trim().max(5000).optional(),
+  technologies: z.string().trim().max(2000).transform(parseTechnologyInput)
+    .refine((names) => names.length <= 30 && names.every((name) => name.length <= 60),
+      "Enter up to 30 technologies, each at most 60 characters.")
+    .optional(),
   status: z.string().trim().max(50),
   githubUrl: z.string().trim().url().optional().or(z.literal("")),
   liveUrl: z.string().trim().url().optional().or(z.literal("")),
@@ -92,7 +97,7 @@ export async function saveProject(
     return projectError(parsed.error.issues[0]?.message ?? "Please check the project details.");
   }
 
-  const { galleryManifest, ...projectInput } = parsed.data;
+  const { galleryManifest, technologies, ...projectInput } = parsed.data;
   let galleryInput: unknown;
   try {
     galleryInput = JSON.parse(galleryManifest);
@@ -181,6 +186,20 @@ export async function saveProject(
     const savedProject = id
       ? await transaction.project.update({ where: { id }, data: projectValues })
       : await transaction.project.create({ data: projectValues });
+
+    if (technologies !== undefined) {
+      await transaction.projectTechnology.deleteMany({ where: { projectId: savedProject.id } });
+      if (technologies.length > 0) {
+        await transaction.technology.createMany({ data: technologies.map((name) => ({ name })), skipDuplicates: true });
+        const tags = await transaction.technology.findMany({
+          where: { name: { in: technologies } },
+          select: { id: true },
+        });
+        await transaction.projectTechnology.createMany({
+          data: tags.map(({ id: technologyId }) => ({ projectId: savedProject.id, technologyId })),
+        });
+      }
+    }
 
     await transaction.projectImage.deleteMany({ where: { projectId: savedProject.id } });
     if (gallery.length > 0) {

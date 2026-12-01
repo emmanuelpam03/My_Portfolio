@@ -31,6 +31,7 @@ export type ProjectFormProject = {
   slug: string;
   summary: string;
   description: string | null;
+  technologies: string[];
   status: string;
   githubUrl: string | null;
   liveUrl: string | null;
@@ -69,6 +70,7 @@ type ProjectFormValues = {
   slug: string;
   summary: string;
   description: string;
+  technologies: string;
   status: string;
   githubUrl: string;
   liveUrl: string;
@@ -128,6 +130,7 @@ export function ProjectForm({
     slug: project?.slug ?? "",
     summary: project?.summary ?? "",
     description: project?.description ?? "",
+    technologies: project?.technologies.join("\n") ?? "",
     status: project?.status ?? "Completed",
     githubUrl: project?.githubUrl ?? "",
     liveUrl: project?.liveUrl ?? "",
@@ -571,6 +574,21 @@ export function ProjectForm({
           <label className="block text-sm font-medium text-primary">
             Description
             <textarea name="description" value={formValues.description} onChange={(event) => updateProjectValue("description", event.target.value)} maxLength={5000} rows={5} className="mt-2 w-full rounded-lg border border-border bg-[var(--background)] px-3 py-3 text-sm" />
+          </label>
+          <label className="block text-sm font-medium text-primary">
+            Technologies
+            <textarea
+              name="technologies"
+              value={formValues.technologies}
+              onChange={(event) => updateProjectValue("technologies", event.target.value)}
+              rows={3}
+              maxLength={2000}
+              aria-describedby="project-technologies-help"
+              className="mt-2 w-full rounded-lg border border-border bg-[var(--background)] px-3 py-3 text-sm"
+            />
+            <span id="project-technologies-help" className="mt-2 block text-xs font-normal text-secondary">
+              Separate tags with commas or new lines. Leave blank to hide the stack.
+            </span>
           </label>
           <div className="grid gap-5 md:grid-cols-3">
             <label className="text-sm font-medium text-primary">

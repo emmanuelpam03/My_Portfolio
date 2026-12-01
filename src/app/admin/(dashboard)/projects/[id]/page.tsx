@@ -10,6 +10,7 @@ async function ProjectEditor({ params }: { params: Promise<{ id: string }> }) {
       where: { id },
       include: {
         coverMedia: { select: { secureUrl: true } },
+        technologies: { select: { technology: { select: { name: true } } } },
         galleryImages: {
           orderBy: { position: "asc" },
           include: { media: { select: { secureUrl: true, alt: true, caption: true } } },
@@ -25,6 +26,7 @@ async function ProjectEditor({ params }: { params: Promise<{ id: string }> }) {
   const formProject: ProjectFormProject = {
     ...project,
     coverUrl: project.coverUrl ?? project.coverMedia?.secureUrl ?? null,
+    technologies: project.technologies.map(({ technology }) => technology.name).sort(),
     galleryImages: project.galleryImages.map((image) => ({
       id: image.id,
       mediaId: image.mediaId,

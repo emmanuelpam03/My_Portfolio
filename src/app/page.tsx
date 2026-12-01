@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getProfile, getPublishedPhotos, getPublishedProjects } from "@/lib/queries/public";
-import { getProjectTechnologies, projects as initialProjects } from "@/data/projects";
+import { projects as initialProjects } from "@/data/projects";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { Reveal } from "@/components/motion/reveal";
 import { ProjectGrid } from "@/components/projects/project-grid";
@@ -18,14 +18,14 @@ export default async function Home() {
         name: project.title,
         summary: project.summary,
         categories: project.categories.map((category) => category.name),
-        technologies: getProjectTechnologies(project),
+        technologies: project.technologies.map(({ technology }) => technology.name).sort(),
         status: project.status,
         github: project.githubUrl,
         live: project.liveUrl,
         coverUrl: project.coverUrl ?? project.coverMedia?.secureUrl,
         coverAlt: project.coverAlt,
       }))
-    : process.env.DATABASE_URL ? [] : initialProjects.slice(0, 3);
+    : process.env.DATABASE_URL ? [] : initialProjects.slice(0, 3).map((project) => ({ ...project, technologies: [] }));
   const name = profile?.name ?? "Emmanuel Pam";
   const firstName = name.split(/\s+/)[0];
   const portrait = profile?.homePortrait;

@@ -5,7 +5,7 @@ import { PageEntrance } from "@/components/motion/page-entrance";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getPublishedProject } from "@/lib/queries/public";
-import { getProjectTechnologies, projects as initialProjects } from "@/data/projects";
+import { projects as initialProjects } from "@/data/projects";
 import { ProjectImageGallery, type ProjectGalleryImage } from "@/components/projects/project-image-gallery";
 
 type ProjectPageData = {
@@ -62,7 +62,7 @@ async function getProjectPageData(slug: string): Promise<ProjectPageData | null>
       implementation: project.implementation,
       challenges: project.challenges,
       lessons: project.lessons,
-      technologies: getProjectTechnologies(project),
+      technologies: project.technologies.map(({ technology }) => technology.name).sort(),
       images,
     };
   }
@@ -85,7 +85,7 @@ async function getProjectPageData(slug: string): Promise<ProjectPageData | null>
     implementation: null,
     challenges: null,
     lessons: null,
-    technologies: projectFallback.technologies,
+    technologies: [],
     images: [],
   };
 }
