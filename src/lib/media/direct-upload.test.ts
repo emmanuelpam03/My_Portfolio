@@ -14,9 +14,13 @@ it("sends a file above the Server Action limit directly to Cloudinary", async ()
   await expect(uploadDirectImage(file, {
     cloudName: "example",
     apiKey: "key",
-    folder: "photos",
-    timestamp: 123,
-    allowedFormats: ["jpg"],
+    parameters: {
+      asset_folder: "photos",
+      public_id: "photos/example",
+      timestamp: "123",
+      allowed_formats: "jpg",
+      overwrite: "false",
+    },
     signature: "upload-signature",
   })).resolves.toEqual({ publicId: "photos/example", version: 1, signature: "receipt" });
 
@@ -26,4 +30,6 @@ it("sends a file above the Server Action limit directly to Cloudinary", async ()
   expect(request.method).toBe("POST");
   expect(request.body.get("file")).toBe(file);
   expect(request.body.get("signature")).toBe("upload-signature");
+  expect(request.body.get("asset_folder")).toBe("photos");
+  expect(request.body.get("public_id")).toBe("photos/example");
 });

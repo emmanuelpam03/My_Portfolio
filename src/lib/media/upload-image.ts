@@ -1,5 +1,6 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { cloudinary } from "@/lib/cloudinary";
 import { maxUploadImageBytes } from "@/lib/media/direct-upload";
@@ -21,12 +22,22 @@ export function signImageUpload(folder: string) {
   }
 
   const timestamp = Math.floor(Date.now() / 1000);
+  const filename = randomUUID();
+  const destination = process.env.CLOUDINARY_FOLDER_MODE === "fixed"
+    ? { folder, public_id: filename }
+    : { asset_folder: folder, public_id: `${folder}/${filename}` };
+  const parameters = {
+    ...destination,
+    timestamp: String(timestamp),
+    allowed_formats: allowedFormats.join(","),
+    overwrite: "false",
+  };
   const signature = cloudinary.utils.api_sign_request(
-    { folder, timestamp, allowed_formats: allowedFormats },
+    parameters,
     apiSecret,
   );
 
-  return { cloudName, apiKey, folder, timestamp, allowedFormats, signature };
+  return { cloudName, apiKey, parameters, signature };
 }
 
 export async function verifyImageUpload(input: unknown, folder: string) {

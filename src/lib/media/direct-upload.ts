@@ -9,9 +9,7 @@ export type ImageUploadReceipt = {
 type ImageUploadCredentials = {
   cloudName: string;
   apiKey: string;
-  timestamp: number;
-  folder: string;
-  allowedFormats: string[];
+  parameters: Record<string, string | undefined>;
   signature: string;
 };
 
@@ -22,9 +20,9 @@ export async function uploadDirectImage(
   const data = new FormData();
   data.set("file", file);
   data.set("api_key", credentials.apiKey);
-  data.set("timestamp", String(credentials.timestamp));
-  data.set("folder", credentials.folder);
-  data.set("allowed_formats", credentials.allowedFormats.join(","));
+  for (const [key, value] of Object.entries(credentials.parameters)) {
+    if (value !== undefined) data.set(key, value);
+  }
   data.set("signature", credentials.signature);
 
   const response = await fetch(
