@@ -2757,6 +2757,39 @@ button:disabled,
   aspect-ratio: 5 / 6;
 }
 
+@media (width > 1023px) {
+  .lagoon-photos-page {
+    width: min(1480px, calc(100% - 40px));
+  }
+
+  .lagoon-photos-heading {
+    max-width: 1168px;
+    margin-inline: auto;
+  }
+
+  .lagoon-polaroid-gallery {
+    column-gap: 0;
+    padding-inline: 36px;
+  }
+
+  .lagoon-polaroid {
+    width: calc(100% + 36px);
+    margin-inline: -18px;
+  }
+
+  .lagoon-polaroid-image {
+    height: clamp(180px, 18vw, 230px);
+  }
+
+  .lagoon-polaroid-wrap:nth-child(2n) .lagoon-polaroid-image {
+    height: clamp(190px, 19vw, 260px);
+  }
+
+  .lagoon-polaroid-wrap:nth-child(3n) .lagoon-polaroid-image {
+    height: clamp(205px, 21vw, 290px);
+  }
+}
+
 .lagoon-polaroid-image img {
   display: block;
   width: 100%;
@@ -3563,6 +3596,10 @@ button:disabled,
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px 12px;
     padding-top: 34px;
+  }
+
+  .lagoon-polaroid-image {
+    height: clamp(145px, 47vw, 220px);
   }
 
   .lagoon-polaroid-caption {
