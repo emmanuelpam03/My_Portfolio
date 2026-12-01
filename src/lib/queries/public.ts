@@ -75,7 +75,7 @@ export async function getPublishedExperience(slug: string) {
   }
 }
 
-export async function getPublishedPhotos() {
+export async function getPublishedPhotos(skip: number, take: number) {
   "use cache";
   cacheLife("hours");
   cacheTag("published-photos");
@@ -83,10 +83,24 @@ export async function getPublishedPhotos() {
   try {
     return await prisma.photo.findMany({
       where: { published: true },
-      orderBy: [{ position: "asc" }, { createdAt: "desc" }],
+      orderBy: [{ position: "asc" }, { createdAt: "desc" }, { id: "asc" }],
+      skip,
+      take,
     });
   } catch {
     return [];
+  }
+}
+
+export async function countPublishedPhotos() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("published-photos");
+
+  try {
+    return await prisma.photo.count({ where: { published: true } });
+  } catch {
+    return 0;
   }
 }
 

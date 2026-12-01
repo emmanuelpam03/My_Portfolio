@@ -21,7 +21,7 @@ export default async function AboutPage() {
 
   const [profile, photos, publishedProjects] = await Promise.all([
     getProfile(),
-    getPublishedPhotos(),
+    getPublishedPhotos(0, 1),
     getPublishedProjects(),
   ]);
   const portrait = photos[0];

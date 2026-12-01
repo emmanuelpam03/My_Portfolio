@@ -2657,28 +2657,27 @@ button:disabled,
 
 .lagoon-polaroid-gallery {
   display: flex;
+  max-width: 1000px;
   min-height: 440px;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
+  gap: 32px 0;
+  margin-inline: auto;
   padding: 24px 0 8px;
 }
 
 .lagoon-polaroid-wrap {
   position: relative;
   z-index: 0;
-  flex: 0 1 210px;
+  flex: 0 0 25%;
   min-width: 0;
   margin-right: -24px;
   transition: z-index 0s linear 180ms;
 }
 
 .lagoon-polaroid-wrap:nth-child(2n) {
-  flex-basis: 230px;
   margin-top: 54px;
-}
-
-.lagoon-polaroid-wrap:nth-child(3n) {
-  flex-basis: 250px;
 }
 
 .lagoon-polaroid-wrap:hover,
@@ -3219,15 +3218,7 @@ button:disabled,
   }
 
   .lagoon-polaroid-wrap {
-    flex-basis: 190px;
-  }
-
-  .lagoon-polaroid-wrap:nth-child(2n) {
-    flex-basis: 200px;
-  }
-
-  .lagoon-polaroid-wrap:nth-child(3n) {
-    flex-basis: 215px;
+    flex-basis: calc(100% / 3);
   }
 
   .lagoon-about-hero {

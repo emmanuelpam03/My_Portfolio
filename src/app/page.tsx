@@ -38,7 +38,7 @@ export default async function Home() {
   const [profile, dbProjects, photos] = await Promise.all([
     getProfile(),
     getPublishedProjects(),
-    getPublishedPhotos(),
+    getPublishedPhotos(0, 2),
   ]);
   const projects: HomeProject[] = dbProjects.length > 0
     ? dbProjects.slice(0, 3).map((project) => ({
