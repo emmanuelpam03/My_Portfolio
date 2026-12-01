@@ -35,10 +35,10 @@ function OrbitMark() {
 }
 
 export default async function Home() {
-  const [profile, dbProjects, photos] = await Promise.all([
+  const [profile, dbProjects, [journalPhoto]] = await Promise.all([
     getProfile(),
     getPublishedProjects(),
-    getPublishedPhotos(0, 2),
+    getPublishedPhotos(0, 1),
   ]);
   const projects: HomeProject[] = dbProjects.length > 0
     ? dbProjects.slice(0, 3).map((project) => ({
@@ -63,8 +63,6 @@ export default async function Home() {
   const technologies = profile?.techStack?.length
     ? profile.techStack
     : getPortfolioTechStack(projectTechnologies, initialProjects.flatMap((project) => project.technologies));
-  const portrait = photos[0];
-  const journalPhoto = photos[1];
   const name = profile?.name ?? "Emmanuel";
   const introduction = profile?.introduction ??
     `Full-stack developer and Computer Science student at ${profile?.university ?? "Middlesex University Mauritius"}. I enjoy shaping a rough idea into a polished digital product.`;
@@ -76,23 +74,9 @@ export default async function Home() {
           <div className="lagoon-hero-circle lagoon-hero-circle-large" aria-hidden="true" />
           <div className="lagoon-hero-circle lagoon-hero-circle-small" aria-hidden="true" />
           <div className="lagoon-portrait">
-            {portrait ? (
-              <Image
-                src={portrait.url}
-                alt={portrait.alt}
-                fill
-                priority
-                sizes="(max-width: 700px) 68vw, 320px"
-                className="lagoon-portrait-image"
-              />
-            ) : (
-              <span className="lagoon-portrait-monogram" aria-hidden="true">
-                {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
-              </span>
-            )}
-            {portrait && (portrait.caption || portrait.title) && (
-              <span className="lagoon-portrait-caption">{portrait.caption || portrait.title}</span>
-            )}
+            <span className="lagoon-portrait-monogram" aria-hidden="true">
+              {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
+            </span>
           </div>
           <OrbitMark />
 

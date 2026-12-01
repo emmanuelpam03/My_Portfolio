@@ -1,9 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { getProfile, getPublishedPhotos, getPublishedProjects } from "@/lib/queries/public";
+import { getProfile, getPublishedProjects } from "@/lib/queries/public";
 import { getPortfolioTechStack } from "@/lib/portfolio-tech-stack";
 import { projects as initialProjects } from "@/data/projects";
 import { PageEntrance } from "@/components/motion/page-entrance";
@@ -19,12 +18,10 @@ export default async function AboutPage() {
   cacheLife("hours");
   cacheTag("about-page");
 
-  const [profile, photos, publishedProjects] = await Promise.all([
+  const [profile, publishedProjects] = await Promise.all([
     getProfile(),
-    getPublishedPhotos(0, 1),
     getPublishedProjects(),
   ]);
-  const portrait = photos[0];
   const projectTechnologies = publishedProjects.flatMap((project) =>
     project.technologies.map((item) => item.technology.name),
   );
@@ -40,23 +37,9 @@ export default async function AboutPage() {
       <div className="lagoon-page lagoon-about-page lagoon-section-wrap">
         <section className="lagoon-about-hero">
           <Reveal className="lagoon-about-portrait">
-            {portrait ? (
-              <Image
-                src={portrait.url}
-                alt={portrait.alt}
-                fill
-                priority
-                sizes="(max-width: 760px) 90vw, 420px"
-                className="lagoon-portrait-image"
-              />
-            ) : (
-              <span className="lagoon-about-monogram" aria-hidden="true">
-                {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
-              </span>
-            )}
-            {portrait && (portrait.caption || portrait.title) && (
-              <span className="lagoon-about-photo-caption">{portrait.caption || portrait.title}</span>
-            )}
+            <span className="lagoon-about-monogram" aria-hidden="true">
+              {name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
+            </span>
           </Reveal>
 
           <div className="lagoon-about-copy">
