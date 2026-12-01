@@ -48,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SiteHeader />
           </Suspense>
           <main className="min-h-[calc(100vh-76px)]">{children}</main>
-          <Suspense><SiteFooter /></Suspense>
+          <SiteFooter />
           <CommandMenu />
         </ThemeProvider>
       </body>

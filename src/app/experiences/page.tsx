@@ -11,7 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ExperiencesPage() {
-  const experiences = await getPublishedExperiences();
+  const experiences = (await getPublishedExperiences()).toSorted((first, second) =>
+    (second.eventDate ?? second.publishedAt ?? second.createdAt).getTime() -
+    (first.eventDate ?? first.publishedAt ?? first.createdAt).getTime(),
+  );
   return (
     <PageEntrance>
       <div className="editorial-layout editorial-index">

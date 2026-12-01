@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getProfile, getPublishedPhotos, getPublishedProjects } from "@/lib/queries/public";
-import { projects as initialProjects } from "@/data/projects";
+import { getProjectTechnologies, projects as initialProjects } from "@/data/projects";
 import { PageEntrance } from "@/components/motion/page-entrance";
 import { Reveal } from "@/components/motion/reveal";
 import { ProjectGrid } from "@/components/projects/project-grid";
@@ -18,7 +18,7 @@ export default async function Home() {
         name: project.title,
         summary: project.summary,
         categories: project.categories.map((category) => category.name),
-        technologies: project.technologies.map((item) => item.technology.name),
+        technologies: getProjectTechnologies(project),
         status: project.status,
         github: project.githubUrl,
         live: project.liveUrl,
@@ -45,8 +45,8 @@ export default async function Home() {
               <Link href="/projects" className="editorial-button is-primary">Explore my projects <ArrowRight size={16} aria-hidden="true" /></Link>
               <Link href="/about" className="editorial-button">More about me</Link>
             </div>
-            {profile?.availabilityEnabled && profile.availability && (
-              <p data-enter className="editorial-availability">{profile.availability}</p>
+            {profile?.availabilityEnabled && (
+              <p data-enter className="editorial-availability">{profile.availability || "Open to internship opportunities"}</p>
             )}
           </div>
           {portrait ? (

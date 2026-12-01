@@ -47,3 +47,19 @@ export const projects: Project[] = [
     github: "https://github.com/emmanuelpam03/clothes_store_E-Commerce.git",
   },
 ];
+
+export function getProjectTechnologies(project: {
+  slug: string;
+  githubUrl: string | null;
+  technologies: readonly { technology: { name: string } }[];
+}) {
+  if (project.technologies.length) {
+    return project.technologies.map(({ technology }) => technology.name);
+  }
+
+  const normalizeRepository = (url: string) => url.replace(/\/$/, "").replace(/\.git$/i, "").toLowerCase();
+  const repository = project.githubUrl ? normalizeRepository(project.githubUrl) : null;
+  return projects.find((item) =>
+    item.slug === project.slug || (repository && normalizeRepository(item.github) === repository),
+  )?.technologies ?? [];
+}

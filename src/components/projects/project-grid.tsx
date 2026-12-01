@@ -45,11 +45,13 @@ export function ProjectGrid({
       )}
       {visible.length > 0 ? (
         <div className={featured ? "editorial-projects is-featured" : "editorial-projects"}>
-          {visible.map((project) => (
+          {visible.map((project, index) => (
             <article key={project.slug} className="editorial-project">
               <Link href={`/projects/${project.slug}`} className="editorial-media editorial-project-media" aria-label={`View ${project.name}`}>
                 {project.coverUrl ? (
-                  <Image src={project.coverUrl} alt={project.coverAlt || `${project.name} screenshot`} fill sizes="(max-width: 760px) 95vw, (max-width: 1280px) 50vw, 650px" />
+                  <Image src={project.coverUrl} alt={project.coverAlt || `${project.name} screenshot`} fill
+                    loading={!featured && index < 2 ? "eager" : "lazy"}
+                    sizes="(max-width: 760px) 95vw, (max-width: 1280px) 50vw, 650px" />
                 ) : (
                   <span className="editorial-project-no-image">Preview unavailable</span>
                 )}
