@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/prisma";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
-import { deletePhoto, uploadPhoto } from "@/lib/actions/photo-actions";
+import { deletePhoto } from "@/lib/actions/photo-actions";
+import { PhotoUploadForm } from "./photo-upload-form";
 
 async function PhotoList() {
   const photos = await prisma.photo.findMany({ orderBy: { position: "asc" } });
@@ -44,25 +45,7 @@ export default function AdminPhotosPage() {
     <div>
       <h1 className="text-[32px] font-semibold tracking-[-0.025em]">Photography</h1>
       <p className="mt-2 text-sm text-secondary">Upload genuine photographs and maintain accessible captions.</p>
-      <form action={uploadPhoto} className="mt-8 grid gap-5 rounded-[14px] border border-border bg-surface p-5 md:grid-cols-2">
-        <label className="text-sm font-medium text-primary md:col-span-2">
-          Image
-          <input name="file" type="file" accept="image/jpeg,image/png,image/webp" required className="mt-2 block w-full text-sm" />
-        </label>
-        <label className="text-sm font-medium text-primary">
-          Title
-          <input name="title" required className="mt-2 h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm" />
-        </label>
-        <label className="text-sm font-medium text-primary">
-          Alternative text
-          <input name="alt" required className="mt-2 h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm" />
-        </label>
-        <label className="text-sm font-medium text-primary md:col-span-2">
-          Caption
-          <textarea name="caption" rows={3} className="mt-2 w-full rounded-lg border border-border bg-surface px-3 py-3 text-sm" />
-        </label>
-        <button type="submit" className="h-11 w-fit rounded-lg bg-accent px-5 text-sm font-medium text-[var(--accent-foreground)]">Upload photo</button>
-      </form>
+      <PhotoUploadForm />
       <Suspense fallback={<PhotoListFallback />}>
         <PhotoList />
       </Suspense>

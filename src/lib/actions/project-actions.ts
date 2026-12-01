@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth/server";
-import { cloudinary } from "@/lib/cloudinary";
+import { signImageUpload, verifyImageUpload } from "@/lib/media/upload-image";
+import type { ImageUploadReceipt } from "@/lib/media/direct-upload";
 import { formCheckboxSchema } from "@/lib/validation/form-checkbox";
 
 const projectSchema = z.object({
@@ -36,19 +37,12 @@ const galleryManifestSchema = z.array(z.object({
   caption: z.string().trim().max(500).default(""),
 }));
 
-const uploadSignatureInputSchema = z.object({
-  publicId: z.string().min(1).max(255),
-  version: z.number().int().positive(),
-  signature: z.string().min(1).max(128),
-});
-
 type ProjectActionState = {
   status: "idle" | "error";
   message: string;
 };
 
 const imageFolder = "emmanuel-pam/projects";
-const allowedProjectImageFormats = ["jpg", "jpeg", "png", "webp", "avif"] as const;
 
 function projectError(message: string): ProjectActionState {
   return { status: "error", message };
@@ -57,54 +51,12 @@ function projectError(message: string): ProjectActionState {
 export async function createProjectImageUploadSignature() {
   await requireAdmin();
 
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
-  if (!cloudName || !apiKey || !apiSecret) {
-    throw new Error("Project image uploads are unavailable because Cloudinary is not configured.");
-  }
-
-  const timestamp = Math.floor(Date.now() / 1000);
-  const allowedFormats = [...allowedProjectImageFormats];
-  const signature = cloudinary.utils.api_sign_request(
-    { folder: imageFolder, timestamp, allowed_formats: allowedFormats },
-    apiSecret,
-  );
-
-  return { cloudName, apiKey, folder: imageFolder, timestamp, allowedFormats, signature };
+  return signImageUpload(imageFolder);
 }
 
-export async function registerProjectImage(input: {
-  publicId: string;
-  version: number;
-  signature: string;
-}) {
+export async function registerProjectImage(input: ImageUploadReceipt) {
   await requireAdmin();
-  const parsed = uploadSignatureInputSchema.safeParse(input);
-  if (!parsed.success) throw new Error("The uploaded image response was invalid.");
-
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
-  if (!apiSecret) throw new Error("Project image uploads are unavailable because Cloudinary is not configured.");
-
-  const expectedSignature = cloudinary.utils.api_sign_request(
-    { public_id: parsed.data.publicId, version: parsed.data.version },
-    apiSecret,
-  );
-  if (parsed.data.signature !== expectedSignature) {
-    throw new Error("The uploaded image could not be verified.");
-  }
-
-  const resource = await cloudinary.api.resource(parsed.data.publicId, { resource_type: "image" });
-  if (
-    resource.resource_type !== "image" ||
-    resource.public_id !== parsed.data.publicId ||
-    !resource.public_id.startsWith(`${imageFolder}/`) ||
-    !allowedProjectImageFormats.some((format) => format === resource.format) ||
-    resource.bytes > 10 * 1024 * 1024
-  ) {
-    throw new Error("Use a JPG, PNG, WebP, or AVIF image no larger than 10 MB.");
-  }
-
+  const resource = await verifyImageUpload(input, imageFolder);
   const media = await prisma.media.upsert({
     where: { publicId: resource.public_id },
     create: {
