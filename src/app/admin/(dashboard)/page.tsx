@@ -12,8 +12,8 @@ export default function AdminDashboardPage() {
           ["/admin/photos", "Photography", "Upload and arrange photo collections"],
           ["/admin/profile", "Profile", "Update bio, links, availability, and education"],
         ].map(([href, title, description]) => (
-          <Link key={href} href={href} className="rounded-[14px] border border-border bg-surface p-5 hover:border-[var(--strong-border)]">
-            <h2 className="text-[19px] font-semibold">{title}</h2>
+          <Link key={href} href={href} className="rounded-[14px] border border-border bg-surface p-5 hover:border-[var(--strong-border)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [.dark_&]:bg-surface-secondary [.dark_&]:hover:bg-[var(--surface-hover)]">
+            <h2 className="text-[19px] font-semibold text-primary">{title}</h2>
             <p className="mt-2 text-sm leading-6 text-secondary">{description}</p>
           </Link>
         ))}
