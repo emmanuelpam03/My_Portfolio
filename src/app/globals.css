@@ -2656,28 +2656,39 @@ button:disabled,
 }
 
 .lagoon-polaroid-gallery {
-  display: flex;
-  max-width: 1000px;
-  min-height: 440px;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 32px 0;
-  margin-inline: auto;
-  padding: 24px 0 8px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  gap: 30px 14px;
+  padding: 56px 4px 16px;
 }
 
 .lagoon-polaroid-wrap {
   position: relative;
   z-index: 0;
-  flex: 0 0 25%;
   min-width: 0;
-  margin-right: -24px;
   transition: z-index 0s linear 180ms;
 }
 
-.lagoon-polaroid-wrap:nth-child(2n) {
-  margin-top: 54px;
+@media (width > 1023px) {
+  .lagoon-polaroid-wrap:nth-child(7n + 1),
+  .lagoon-polaroid-wrap:nth-child(7n + 7) {
+    margin-top: 36px;
+  }
+
+  .lagoon-polaroid-wrap:nth-child(7n + 2),
+  .lagoon-polaroid-wrap:nth-child(7n + 6) {
+    margin-top: 18px;
+  }
+}
+
+.lagoon-photo-more {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 40px;
+  color: var(--secondary-text);
+  font-size: 14px;
 }
 
 .lagoon-polaroid-wrap:hover,
@@ -2689,7 +2700,7 @@ button:disabled,
 .lagoon-polaroid {
   display: block;
   width: 100%;
-  padding: 14px 14px 18px;
+  padding: 9px 9px 12px;
   border: 0;
   background: #fff;
   box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
@@ -2727,17 +2738,17 @@ button:disabled,
 
 .lagoon-polaroid-image {
   display: block;
-  height: 230px;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--accent-muted);
 }
 
 .lagoon-polaroid-wrap:nth-child(2n) .lagoon-polaroid-image {
-  height: 260px;
+  aspect-ratio: 1;
 }
 
 .lagoon-polaroid-wrap:nth-child(3n) .lagoon-polaroid-image {
-  height: 290px;
+  aspect-ratio: 5 / 6;
 }
 
 .lagoon-polaroid-image img {
@@ -2757,14 +2768,15 @@ button:disabled,
   padding-top: 9px;
   color: #06232b;
   font-family: var(--font-caveat), cursive;
-  font-size: 24px;
+  font-size: clamp(17px, 1.6vw, 23px);
   font-weight: 600;
   line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .lagoon-polaroid-wrap:nth-child(4n) .lagoon-polaroid-caption {
-  margin: 0 -14px -18px;
-  padding: 10px 14px 18px;
+  margin: 0 -9px -12px;
+  padding: 9px 9px 12px;
   background: #0e3a45;
   color: #f4e4c1;
 }
@@ -3217,8 +3229,12 @@ button:disabled,
     max-width: 62%;
   }
 
-  .lagoon-polaroid-wrap {
-    flex-basis: calc(100% / 3);
+  .lagoon-polaroid-gallery {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lagoon-polaroid-wrap:nth-child(2n) {
+    margin-top: 22px;
   }
 
   .lagoon-about-hero {
@@ -3538,46 +3554,13 @@ button:disabled,
   }
 
   .lagoon-polaroid-gallery {
-    min-height: 0;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 22px 0;
-    padding: 40px 0 15px;
-  }
-
-  .lagoon-polaroid-wrap,
-  .lagoon-polaroid-wrap:nth-child(2n),
-  .lagoon-polaroid-wrap:nth-child(3n) {
-    flex: 0 0 52%;
-    margin: 0 -2% 0 0;
-  }
-
-  .lagoon-polaroid-wrap:nth-child(2n) {
-    margin-top: 36px;
-  }
-
-  .lagoon-polaroid-wrap:nth-child(4n) {
-    margin-top: 0;
-  }
-
-  .lagoon-polaroid {
-    padding: 10px 10px 14px;
-  }
-
-  .lagoon-polaroid-image,
-  .lagoon-polaroid-wrap:nth-child(2n) .lagoon-polaroid-image,
-  .lagoon-polaroid-wrap:nth-child(3n) .lagoon-polaroid-image {
-    height: clamp(145px, 47vw, 220px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    padding-top: 34px;
   }
 
   .lagoon-polaroid-caption {
-    padding-top: 8px;
     font-size: 20px;
-  }
-
-  .lagoon-polaroid-wrap:nth-child(4n) .lagoon-polaroid-caption {
-    margin: 0 -10px -14px;
-    padding: 8px 10px 14px;
   }
 
   .lagoon-photo-viewer {
@@ -3719,13 +3702,6 @@ button:disabled,
 
   .lagoon-project-more {
     padding: 16px;
-  }
-
-  .lagoon-polaroid-wrap,
-  .lagoon-polaroid-wrap:nth-child(2n),
-  .lagoon-polaroid-wrap:nth-child(3n) {
-    flex-basis: 56%;
-    margin-right: -7%;
   }
 
   .lagoon-about-contact-links {

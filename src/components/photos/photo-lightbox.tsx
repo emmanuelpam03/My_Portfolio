@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import gsap from "gsap";
 import { Reveal } from "@/components/motion/reveal";
+import { loadMorePhotos } from "@/app/photos/actions";
 
 type Photo = {
   id: string;
@@ -13,7 +14,20 @@ type Photo = {
   url: string;
 };
 
-export function PhotoLightbox({ photos }: { photos: Photo[] }) {
+export function PhotoLightbox({ initialPhotos, initialHasMore }: {
+  initialPhotos: Photo[];
+  initialHasMore: boolean;
+}) {
+  const [gallery, setGallery] = useState({
+    photos: initialPhotos,
+    offset: initialPhotos.length,
+    hasMore: initialHasMore,
+  });
+  const { photos, offset, hasMore } = gallery;
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const nextFocusIndex = useRef<number | null>(null);
   const [active, setActive] = useState<number | null>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -21,6 +35,33 @@ export function PhotoLightbox({ photos }: { photos: Photo[] }) {
   const viewerImageRef = useRef<HTMLImageElement | null>(null);
   const previousActiveRef = useRef<number | null>(null);
   const isOpen = active !== null;
+
+  async function showMore() {
+    if (loading || !hasMore) return;
+    setLoadError(false);
+    setLoading(true);
+    try {
+      const batch = await loadMorePhotos(offset);
+      const shown = new Set(photos.map((photo) => photo.id));
+      const incoming = batch.photos.filter((photo) => !shown.has(photo.id));
+      if (incoming.length > 0) nextFocusIndex.current = photos.length;
+      setGallery({
+        photos: [...photos, ...incoming],
+        offset: offset + batch.photos.length,
+        hasMore: batch.hasMore,
+      });
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (nextFocusIndex.current === null) return;
+    galleryRef.current?.querySelectorAll("button")[nextFocusIndex.current]?.focus();
+    nextFocusIndex.current = null;
+  }, [photos.length]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -96,7 +137,7 @@ export function PhotoLightbox({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      <div className="lagoon-polaroid-gallery">
+      <div ref={galleryRef} className="lagoon-polaroid-gallery">
         {photos.map((photo, index) => (
           <Reveal
             key={photo.id}
@@ -104,7 +145,6 @@ export function PhotoLightbox({ photos }: { photos: Photo[] }) {
             delay={Math.min(index * 0.045, 0.2)}
           >
             <button
-              ref={index === active ? openerRef : undefined}
               type="button"
               onClick={(event) => {
                 openerRef.current = event.currentTarget;
@@ -122,6 +162,16 @@ export function PhotoLightbox({ photos }: { photos: Photo[] }) {
           </Reveal>
         ))}
       </div>
+
+      {hasMore && (
+        <div className="lagoon-photo-more">
+          <button type="button" className="lagoon-button lagoon-button-outline" onClick={showMore} disabled={loading}>
+            {loading ? "Loading photos…" : "Show more photos"}
+            <ArrowDown size={17} aria-hidden="true" />
+          </button>
+          {loadError && <p role="alert">Couldn’t load more photos. Please try again.</p>}
+        </div>
+      )}
 
       {active !== null && (
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`Photo ${active + 1} of ${photos.length}`} className="lagoon-photo-viewer">

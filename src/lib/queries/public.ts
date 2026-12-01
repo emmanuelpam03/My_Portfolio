@@ -81,27 +81,30 @@ export async function getPublishedPhotos(skip: number, take: number) {
   cacheTag("published-photos");
 
   try {
-    return await prisma.photo.findMany({
-      where: { published: true },
-      orderBy: [{ position: "asc" }, { createdAt: "desc" }, { id: "asc" }],
-      skip,
-      take,
-    });
+    return await findPublishedPhotos(skip, take);
   } catch {
     return [];
   }
 }
 
-export async function countPublishedPhotos() {
+function findPublishedPhotos(skip: number, take: number) {
+  return prisma.photo.findMany({
+    where: { published: true },
+    orderBy: [{ position: "asc" }, { createdAt: "desc" }, { id: "asc" }],
+    select: { id: true, title: true, alt: true, caption: true, url: true },
+    skip,
+    take,
+  });
+}
+
+export async function getPhotoGalleryBatch(offset: number) {
   "use cache";
   cacheLife("hours");
   cacheTag("published-photos");
 
-  try {
-    return await prisma.photo.count({ where: { published: true } });
-  } catch {
-    return 0;
-  }
+  const batchSize = 14;
+  const results = await findPublishedPhotos(offset, batchSize + 1);
+  return { photos: results.slice(0, batchSize), hasMore: results.length > batchSize };
 }
 
 export async function getProfile() {
